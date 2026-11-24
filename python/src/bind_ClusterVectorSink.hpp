@@ -26,5 +26,10 @@ Start it with collect(). steal_clusters() can be called while it is
 running; call sync() on the finder first to get the clusters of every frame
 given to it so far.)");
     cls.def(py::init<>());
+    cls.def("steal_clusters", &Sink::steal_clusters,
+            R"(moves the currently accumulated clusters)");
+    cls.def(
+        "start", &Sink::start,
+        R"(start the collector, restarts after a stop, does nothing if collector already running)");
     define_ClusterSink_methods(cls);
 }

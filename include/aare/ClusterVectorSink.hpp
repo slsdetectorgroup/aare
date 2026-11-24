@@ -33,12 +33,27 @@ class ClusterVectorSink
 
     ~ClusterVectorSink() { this->stop(); }
 
+    /**
+     * @brief moves the currently accumulated clusters
+     */
     std::vector<ClusterVector<ClusterType>> steal_clusters() {
         // guard by mutex if needed if this is called from multiple threads
         {
             std::lock_guard<std::mutex> lock(m_clusters_mutex);
             return std::exchange(m_clusters, {});
         }
+    }
+
+    /**
+     * @brief start the collector, restarts after a stop, does nothing if
+     * collector already running
+     */
+    void start() {
+        if (this->m_thread.joinable()) {
+            return; // do nothing if running
+        }
+        this->m_stop_requested.store(false, std::memory_order_release);
+        this->m_thread = std::thread(&ClusterVectorSink::process, this);
     }
 
   private:

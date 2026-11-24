@@ -8,7 +8,7 @@
 - New class ``ClusterFinder`` templated on the ClusterSink type, which bundles a ``ClusterFinderMT``
   with the templated sink. It automatically handles collection to sink, synchronization with sink and destructions. 
 - Special derived classes ``ClusterFinderVectorSink`` and ``ClusterFinderFileSink`` that inherit from ``ClusterFinder``. 
-  ``ClusterFinderVectorSink`` uses ``ClusterVectorSink`` as sink type. It has two special member functions ``steal_clusters`` and ``get_clusters``. ``steal_clusters`` drains the sink queue and returns the accumulated clusters. ``get_clusters`` first synchronizes with the finder and then returns the accumulated clusters. 
+  ``ClusterFinderVectorSink`` uses ``ClusterVectorSink`` as sink type. It has two special member functions ``steal_clusters`` and ``get_clusters``. ``steal_clusters`` moves the currently accumulated clusters. ``get_clusters`` first synchronizes with the finder and then returns the accumulated clusters. 
  ``ClusterFinderFileSink`` uses the ``ClusterFileSink`` as sink and directly writes the clusters to memory. 
   Both derived classes start on construction, ``stop()`` or leaving a ``with`` from python stops them. 
 - ``VarClusterFinder`` can exclude pixels with a mask (``set_mask`` and

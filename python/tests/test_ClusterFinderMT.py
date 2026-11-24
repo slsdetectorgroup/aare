@@ -50,7 +50,7 @@ def test_clusters_can_be_stolen_from_a_running_collector():
     assert len(collector.steal_clusters()) == 0
 
 
-def test_collector_can_be_started_again():
+def test_collector_can_be_started_again(capfd):
     finder = _finder_with_pedestal()
     collector = ClusterVectorSink(finder)
 
@@ -60,8 +60,9 @@ def test_collector_can_be_started_again():
     collector.stop()
 
     collector.collect(finder)
-    with pytest.raises(RuntimeError, match="already collecting"):
-        collector.collect(finder)
+    capfd.readouterr()
+    collector.collect(finder)
+    assert "ClusterSink is already collecting" in capfd.readouterr().err
     _find(finder, range(4, 8))
     finder.sync()
     assert _frame_numbers(collector.steal_clusters()) == list(range(8))

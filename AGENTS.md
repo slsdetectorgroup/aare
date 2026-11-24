@@ -144,7 +144,7 @@ lives in `python/aare/transform.py` on top of C++ generators.
   (constrained by `is_cluster_sink_v`).
   The `stop()` ordering of the sink and finder matters - the finder should always stop first to drain the queues; read the existing tests before
   changing lifecycle code. There is derived classes `ClusterFinderVectorSink` inheriting from `ClusterFinder<ClusterVectorSink>` with derived members 
-  `steal_clusters` (drains the sink queue and returns what has been accumulated) and `get_clusters` (which syncs first with the finder and then drains the sink queue). 
+  `steal_clusters` (returns what has been currently accumulated) and `get_clusters` (which syncs first with the finder and then drains the sink queue). 
   Additionally there is derived class `ClusterFinderFileSink' inheriting from `ClusterFinder<ClusterFileSink>`. 
 - `Cluster<T, SizeX, SizeY, CoordType>` is a POD (x, y, data[]) and
   `ClusterVector<Cluster<...>>` is a frame-tagged `std::vector` of them.

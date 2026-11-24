@@ -51,14 +51,14 @@ class ClusterSink {
 
     /**
      * @brief Start the consumer thread reading from source.
-     * @throws std::runtime_error if the sink is already collecting
+     * Logs a message and does nothing if the sink is already collecting.
      */
     void collect(SourceQueue *source) {
         if (source == nullptr) {
             throw std::invalid_argument("ClusterSink: source queue is null");
         }
         if (m_thread.joinable()) {
-            LOG(logINFO) << "ClusterSink is already collecting";
+            LOG(logWARNING) << "ClusterSink is already collecting";
             return;
         }
         m_source = source;
@@ -81,17 +81,8 @@ class ClusterSink {
     // Protected and non-virtual: sinks are never deleted through the base.
     ~ClusterSink() { stop(); }
 
-  private:
-    SourceQueue *m_source{nullptr};
     std::atomic<bool> m_stop_requested{false};
     std::thread m_thread;
-
-    Derived &derived() { return static_cast<Derived &>(*this); }
-
-    void consume(ClusterVector<ClusterType> &&clusters) {
-        derived().consume(
-            std::move(clusters)); // TODO: what if they dont have consume?
-    }
 
     void process() {
         Backoff backoff;
@@ -110,6 +101,16 @@ class ClusterSink {
             backoff.pause();
         }
         LOG(logINFO) << "ClusterSink stopped";
+    }
+
+  private:
+    SourceQueue *m_source{nullptr};
+
+    Derived &derived() { return static_cast<Derived &>(*this); }
+
+    void consume(ClusterVector<ClusterType> &&clusters) {
+        derived().consume(
+            std::move(clusters)); // TODO: what if they dont have consume?
     }
 };
 
