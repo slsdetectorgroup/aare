@@ -6,6 +6,7 @@ Cluster & Interpolation
    :maxdepth: 1
 
    pyCluster
+   pyClusterFinder
    pyClusterVector
    pyClusterConverter
    pyInterpolation
