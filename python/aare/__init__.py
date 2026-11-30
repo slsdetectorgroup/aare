@@ -36,7 +36,7 @@ from ._aare import UDPPortPosition
 from ._version import __version__
 from .FastPedestal import FastPedestal
 from .Pedestal import Pedestal
-from .ClusterFinder import ClusterFinder, ClusterVectorSink, ClusterFinderMT, ClusterFileSink, ClusterFile
+from .ClusterFinder import ClusterFinderImpl, ClusterVectorSink, ClusterFinderMT, ClusterFileSink, ClusterFinderVectorSink, ClusterFinderFileSink, ClusterFile
 from .ClusterVector import ClusterVector
 from .Cluster import Cluster
 

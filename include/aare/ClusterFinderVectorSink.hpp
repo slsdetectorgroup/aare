@@ -33,7 +33,7 @@ class ClusterFinderVectorSink
     ClusterFinderVectorSink &operator=(ClusterFinderVectorSink &&) = delete;
 
     /**
-     * @brief Return all clusters currently accumulated in memory.
+     * @brief Move all clusters currently accumulated in memory.
      */
     std::vector<ClusterVector<ClusterType>> steal_clusters() {
         return this->m_sink->steal_clusters();
@@ -41,10 +41,10 @@ class ClusterFinderVectorSink
 
     /**
      * @brief Synchronizes finder and sink, wait for all frames to be processed
-     * and written to the sink, then return all clusters currently accumulated
+     * and written to the sink, then move all clusters currently accumulated
      * in memory.
-     * @note If one used steal clusters beforehand only the remaining clusters
-     * will be returned
+     * @note If one used steal clusters or get_clusters beforehand only the
+     * remaining clusters will be returned
      */
     std::vector<ClusterVector<ClusterType>> get_clusters() {
         this->sync();

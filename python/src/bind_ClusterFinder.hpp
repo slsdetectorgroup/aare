@@ -122,11 +122,11 @@ steal_clusters(). stop() or leaving a with block stops both.)");
             py::arg("min_pedestal_samples") = 1000);
     cls.def(
            "get_clusters", [](Finder &self) { return self.get_clusters(); },
-           R"(Wait for all queued frames to be processed, then return all clusters currently accumulated in memory.)")
+           R"(Wait for all queued frames to be processed, then move all clusters currently accumulated in memory.)")
         .def(
             "steal_clusters",
             [](Finder &self) { return self.steal_clusters(); },
-            R"(Return all clusters currently accumulated in memory. Does not wait for queued frames to be processed.)");
+            R"(Moves all clusters currently accumulated in memory. Does not wait for queued frames to be processed.)");
     define_ClusterFinder_methods<Finder, ClusterSizeX, ClusterSizeY>(cls);
 }
 
@@ -149,16 +149,16 @@ void define_ClusterFinderFileSink(py::module &m, const std::string &typestr) {
 cluster file. The file is replaced if it exists and is complete once
 stop() has returned or a with block is left. Raises RuntimeError if the
 file cannot be opened.)");
-    cls.def(py::init([](aare::Shape<2> image_size,
-                        const std::filesystem::path &fname, pd_type n_sigma,
+    cls.def(py::init([](const std::filesystem::path &fname,
+                        aare::Shape<2> image_size, pd_type n_sigma,
                         size_t capacity, size_t n_threads, size_t queue_depth,
                         size_t min_pedestal_samples) {
                 return new Finder(image_size, n_sigma, capacity, n_threads,
                                   queue_depth, min_pedestal_samples, fname);
             }),
-            py::arg("image_size"), py::arg("fname"), py::arg("n_sigma") = 5.0,
-            py::arg("capacity") = 2048, py::arg("n_threads") = 3,
-            py::arg("queue_depth") = 16,
+            py::arg("fname"), py::kw_only(), py::arg("image_size"),
+            py::arg("n_sigma") = 5.0, py::arg("capacity") = 2048,
+            py::arg("n_threads") = 3, py::arg("queue_depth") = 16,
             py::arg("min_pedestal_samples") = 1000);
     define_ClusterFinder_methods<Finder, ClusterSizeX, ClusterSizeY>(cls);
 }
