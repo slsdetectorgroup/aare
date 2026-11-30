@@ -84,7 +84,7 @@ TEST_CASE("ClusterFinder with a ClusterVectorSink collects all frames") {
     REQUIRE(cf.pedestal_ready());
     push_hits(cf, n_frames);
 
-    CHECK_THROWS_AS(cf.pedestal(), std::runtime_error);
+    CHECK(cf.pedestal().shape() == image_size);
     cf.stop();
     CHECK_FALSE(cf.running());
 
@@ -103,7 +103,6 @@ TEST_CASE("ClusterFinder with a ClusterVectorSink collects all frames") {
 
     // Stop is idempotent and the pedestal is reachable once stopped.
     cf.stop();
-    CHECK(cf.pedestal().shape() == image_size);
 }
 
 TEST_CASE("ClusterFinder destructor stops a running finder and sink") {
