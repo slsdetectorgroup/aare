@@ -17,6 +17,7 @@ using aare::Histogram;
 using aare::HistogramState;
 using aare::NDArray;
 using aare::NDView;
+using aare::ssize_t;
 using aare::UniformAxis;
 using Catch::Matchers::ContainsSubstring;
 
