@@ -99,6 +99,14 @@ With `AARE_BENCHMARKS=ON`, Google Benchmark programs build as
   operations both containers should have to `NDOps`, not to each class.
   Shapes are `std::array<ssize_t, Ndim>`. `NDView<T>` converts to
   `NDView<const T>`.
+- In a hot loop that stores to `uint8_t`, `int8_t`, `long` or `unsigned long`
+  elements (the last two are `int64_t`, `uint64_t` and `size_t` on Linux)
+  with `arr(i, j)` or `arr[i]`, index through a view or pointer held in a
+  local variable (`auto v = arr.view();`), also when the function got views
+  as arguments. Such a store may alias the pointer and strides of the
+  container, which are otherwise reloaded every iteration and block
+  vectorization (about 20x in `benchmarks/ndops_benchmark.cpp`). The compound
+  operators and expressions already do this.
 - `Frame` is a byte buffer plus rows, cols, and `Dtype`, the lowest common
   denominator returned by file readers. `Dtype` is a runtime type tag built
   from a bitdepth, a NumPy descriptor, or `typeid`.

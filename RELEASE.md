@@ -183,6 +183,10 @@
 - ``VarClusterFinder`` is several times faster than the previous flood fill,
   on empty frames and on frames with thousands of clusters alike; see
   ``benchmarks/varclusterfinder_benchmark.cpp``.
+- ``expand4to8bit`` is about 20 times faster when built with clang. Indexing
+  ``uint8_t`` and 64 bit integer arrays with ``arr(i, j)`` in a loop can be
+  equally slow in user code; the NDArray documentation describes when and how
+  to avoid it.
 
 ### Bugfixes:
 

@@ -3,10 +3,19 @@
 // NDOps. Every case comes in three versions: NDArray, NDView and the same
 // loop over raw pointers, which is what the other two should compile to.
 //
-// uint8_t is the hard case for the optimizer, since a store through uint8_t*
-// may alias the pointer, shape and strides of the container. The NDArray is
-// handed to DoNotOptimize and has therefore escaped, like an array a function
-// got by reference. The NDView is a local copy, like a view passed by value.
+// A store to an element may alias the pointer, shape and strides of the
+// container: for uint8_t and int8_t since a character type aliases everything,
+// for long and unsigned long (int64_t, uint64_t and size_t on Linux) since
+// shape and strides are ssize_t. arr(i, j) then reloads them after every
+// store and the loop is not vectorized, unless the container is a local
+// variable that the compiler keeps in registers.
+//
+// - NDArray: handed to DoNotOptimize and has therefore escaped, like an array
+//   a function got by reference. Slow for the types above.
+// - NDViewArgument (IndexAdd only): views passed by value to a function. Slow
+//   with clang on arm64, where the view is passed in memory.
+// - NDView: a view created locally with arr.view(), which is how to write a
+//   hot loop that indexes with (i, j).
 #include "aare/NDArray.hpp"
 #include "aare/NDView.hpp"
 #include <benchmark/benchmark.h>
@@ -58,6 +67,24 @@ template <typename T> void IndexAdd_NDView(benchmark::State &st) {
                 av(i, j) += bv(i, j);
             }
         }
+        benchmark::DoNotOptimize(a);
+    }
+}
+
+template <typename T>
+[[gnu::noinline]] void index_add(NDView<T, 2> dst, NDView<T, 2> src) {
+    for (ssize_t i = 0; i < rows; ++i) {
+        for (ssize_t j = 0; j < cols; ++j) {
+            dst(i, j) += src(i, j);
+        }
+    }
+}
+
+template <typename T> void IndexAdd_NDViewArgument(benchmark::State &st) {
+    NDArray<T, 2> a({rows, cols}, 1);
+    NDArray<T, 2> b({rows, cols}, 2);
+    for (auto _ : st) {
+        index_add(a.view(), b.view());
         benchmark::DoNotOptimize(a);
     }
 }
@@ -303,7 +330,11 @@ template <typename T> void InPlaceAddExpr_Pointer(benchmark::State &st) {
     BENCHMARK_TEMPLATE(name##_Pointer, type)
 
 AARE_NDOPS_BENCHMARK(IndexAdd, uint8_t);
+BENCHMARK_TEMPLATE(IndexAdd_NDViewArgument, uint8_t);
+AARE_NDOPS_BENCHMARK(IndexAdd, long);
+BENCHMARK_TEMPLATE(IndexAdd_NDViewArgument, long);
 AARE_NDOPS_BENCHMARK(IndexAdd, double);
+BENCHMARK_TEMPLATE(IndexAdd_NDViewArgument, double);
 AARE_NDOPS_BENCHMARK(IndexSum, uint8_t);
 AARE_NDOPS_BENCHMARK(IndexSum, double);
 AARE_NDOPS_BENCHMARK(Index3DAdd, uint16_t);
