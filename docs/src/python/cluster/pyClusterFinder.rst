@@ -1,5 +1,5 @@
-ClusterFinder
-=============
+ClusterFinderImpl
+=================
 
 ``ClusterFinder`` finds fixed-size photon clusters in single frames, using a
 per-pixel pedestal and a noise threshold. It is a factory that returns the
@@ -17,7 +17,7 @@ compiled finder for the requested cluster size and dtype:
        finder.find_clusters(frame, frame_number)
    clusters = finder.steal_clusters()
 
-.. autofunction:: aare.ClusterFinder
+.. autofunction:: aare.ClusterFinderImpl
 
 Saving and restoring the state
 ------------------------------
