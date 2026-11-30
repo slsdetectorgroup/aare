@@ -438,6 +438,7 @@ set(PUBLICHEADERS
     include/aare/FastPedestal.hpp
     include/aare/Frame.hpp
     include/aare/MultiThreadedFileReader.hpp
+    include/aare/hist/Histogram.hpp
     include/aare/hist/PixelHistogram.hpp
     include/aare/hist/PixelHistogramImpl.hpp
     include/aare/hist/PedestalTrackingPixelHistogram.hpp
@@ -574,6 +575,7 @@ if(AARE_TESTS)
       ${CMAKE_CURRENT_SOURCE_DIR}/src/ProducerConsumerQueue.test.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/src/Pedestal.test.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/src/FastPedestal.test.cpp
+      ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/Histogram.test.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/PixelHistogramImpl.test.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/PixelHistogram.test.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/PedestalTrackingPixelHistogram.test.cpp
