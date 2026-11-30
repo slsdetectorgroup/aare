@@ -26,7 +26,7 @@ void define_ClusterFinderImpl(py::module &m, const std::string &typestr) {
 
     using ClusterType = Cluster<T, ClusterSizeX, ClusterSizeY, CoordType>;
 
-    py::class_<ClusterFinder<ClusterType, uint16_t, pd_type>> cls(
+    py::class_<ClusterFinderImpl<ClusterType, uint16_t, pd_type>> cls(
         m, class_name.c_str());
 
     cls.def(py::init<Shape<2>, pd_type, size_t, size_t>(),

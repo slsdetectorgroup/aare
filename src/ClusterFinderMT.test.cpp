@@ -365,7 +365,8 @@ void process_frames(Finder &finder, uint32_t first, uint32_t last) {
 using FoundCluster =
     std::tuple<int32_t, uint16_t, uint16_t, std::array<int32_t, 9>>;
 std::vector<FoundCluster> sorted_clusters(StateFinderMT &finder) {
-    ClusterVectorSink<StateCluster> collector(&finder);
+    ClusterVectorSink<StateCluster> collector{};
+    collector.collect(finder.sink());
     collector.stop();
     std::vector<FoundCluster> found;
     for (const auto &frame_clusters : collector.steal_clusters()) {
@@ -700,7 +701,8 @@ TEST_CASE("multithreaded cluster finder processes every frame when its "
     process_frames(finder, 0, state_pedestal_frames + n_data_frames);
     finder.stop();
 
-    ClusterVectorSink<StateCluster> collector(&finder);
+    ClusterVectorSink<StateCluster> collector{};
+    collector.collect(finder.sink());
     collector.stop();
     // One cluster vector reaches the sink for each data frame
     REQUIRE(collector.steal_clusters().size() == n_data_frames);
@@ -709,7 +711,8 @@ TEST_CASE("multithreaded cluster finder processes every frame when its "
 TEST_CASE("cluster collector can be started again after a stop") {
     using ClusterType = Cluster<int32_t, 3, 3>;
     ProducerConsumerQueue<ClusterVector<ClusterType>> source(8);
-    ClusterVectorSink<ClusterType> collector(&source);
+    ClusterVectorSink<ClusterType> collector{};
+    collector.collect(&source);
     collector.start(); // running: does nothing
 
     REQUIRE(source.write(ClusterVector<ClusterType>(4, 1)));

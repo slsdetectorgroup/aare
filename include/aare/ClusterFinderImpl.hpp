@@ -95,9 +95,9 @@ class ClusterFinderImpl {
      */
     explicit ClusterFinderImpl(const ClusterFinderState &state,
                                size_t capacity = 1000000)
-        : ClusterFinder(state.threshold.shape(),
-                        static_cast<PEDESTAL_TYPE>(state.n_sigma), capacity,
-                        state.pedestal.n_samples) {
+        : ClusterFinderImpl(state.threshold.shape(),
+                            static_cast<PEDESTAL_TYPE>(state.n_sigma), capacity,
+                            state.pedestal.n_samples) {
         set_state(state);
     }
 
