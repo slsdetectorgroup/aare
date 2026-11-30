@@ -120,8 +120,7 @@
   ``Interpolator.from_state_file(fname)`` and
   ``interpolator.load_state(fname)``.
 
-- Added ``ClusterConverter`` to convert integer clusters to floating point
-  clusters before ``calculate_eta2`` and ``Interpolator.interpolate``. It
+- Added ``ClusterConverter`` to convert integer clusters to floating point. It
   dequantizes the pixel values and optionally applies a gain or a gain map
   in the same pass. Integer pixel values otherwise put spikes in the eta
   histogram and lines in the interpolated image.
