@@ -14,10 +14,12 @@ is not stored, only counted.
 #include "aare/NDView.hpp"
 #include "aare/hist/UniformAxis.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <fmt/format.h>
+#include <limits>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -64,7 +66,8 @@ template <ssize_t Ndim> struct HistogramState {
  * is counted in n_outside() and not stored. The histogram is not thread safe:
  * fill one histogram per thread and add them with operator+=.
  * @tparam Ndim Number of dimensions.
- * @tparam T Type of the bin counts.
+ * @tparam T Type of the bin counts. A bin with an integer type stops at the
+ * largest value of that type instead of starting again from zero.
  */
 template <ssize_t Ndim, typename T = double> class Histogram {
     static_assert(Ndim >= 1, "Histogram requires at least one dimension");
@@ -126,12 +129,38 @@ template <ssize_t Ndim, typename T = double> class Histogram {
         return flat;
     }
 
+    // A count of a state as T. For an integer T, NaN and negative counts
+    // become zero and counts above the largest T become the largest T
+    static T count_of(double count) noexcept {
+        if constexpr (std::is_integral_v<T>) {
+            if (!(count > 0.0))
+                return T{0};
+            const T largest = std::numeric_limits<T>::max();
+            if (count >= static_cast<double>(largest))
+                return largest;
+        }
+        return static_cast<T>(count);
+    }
+
+    static NDArray<T, Ndim> values_of(const HistogramState<Ndim> &state) {
+        NDArray<T, Ndim> values(state.values.shape());
+        for (ssize_t i = 0; i < values.size(); ++i)
+            values.data()[i] = count_of(state.values.data()[i]);
+        return values;
+    }
+
     void fill_point(const std::array<double, Ndim> &point) noexcept {
         const ssize_t flat = flat_index(point);
-        if (flat < 0)
+        if (flat < 0) {
             ++m_n_outside;
-        else
-            m_values.data()[flat] += T{1};
+            return;
+        }
+        auto &cell = m_values.data()[flat];
+        if constexpr (std::is_integral_v<T>) {
+            if (cell == std::numeric_limits<T>::max())
+                return;
+        }
+        cell += T{1};
     }
 
   public:
@@ -159,9 +188,8 @@ template <ssize_t Ndim, typename T = double> class Histogram {
      * @throws std::runtime_error if the state is not valid, see set_state().
      */
     explicit Histogram(const HistogramState<Ndim> &state)
-        : Histogram(axes_of(state)) {
-        set_state(state);
-    }
+        : m_axes(axes_of(state)), m_values(values_of(state)),
+          m_n_outside(state.n_outside) {}
 
     /**
      * @brief Add one entry.
@@ -241,7 +269,17 @@ template <ssize_t Ndim, typename T = double> class Histogram {
             throw std::invalid_argument(
                 "Histograms with different axes cannot be added");
         }
-        m_values += other.m_values;
+        if constexpr (std::is_integral_v<T>) {
+            for (ssize_t i = 0; i < m_values.size(); ++i) {
+                T &count = m_values.data()[i];
+                const T room =
+                    static_cast<T>(std::numeric_limits<T>::max() - count);
+                count = static_cast<T>(
+                    count + std::min(other.m_values.data()[i], room));
+            }
+        } else {
+            m_values += other.m_values;
+        }
         m_n_outside += other.m_n_outside;
         return *this;
     }
@@ -276,17 +314,14 @@ template <ssize_t Ndim, typename T = double> class Histogram {
      * with another type of bin counts; its dtype is not used.
      * @param state State with one axis for each dimension, each with
      * finite min < max, and values with at least one bin in each
-     * dimension. The values are not checked.
+     * dimension. The values are not checked; for an integer T, NaN and
+     * negative values become zero and values above the largest T become
+     * the largest T.
      * @throws std::runtime_error if the state is not valid. The histogram
      * is then left unchanged.
      */
     void set_state(const HistogramState<Ndim> &state) {
-        m_axes = axes_of(state);
-        m_values = NDArray<T, Ndim>(state.values.shape());
-        for (ssize_t i = 0; i < m_values.size(); ++i) {
-            m_values.data()[i] = static_cast<T>(state.values.data()[i]);
-        }
-        m_n_outside = state.n_outside;
+        *this = Histogram(state);
     }
 };
 

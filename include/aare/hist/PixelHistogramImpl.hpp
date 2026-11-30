@@ -51,6 +51,15 @@ template <typename T, typename StorageType> class PixelHistogramImpl {
     int m_rows;
     int m_cols;
 
+    // Shape of the storage, checked before it is allocated
+    static Shape<3> checked_shape(int rows, int cols, ssize_t n_bins) {
+        if (rows < 1 || cols < 1) {
+            throw std::invalid_argument(
+                "PixelHistogramImpl requires positive rows and cols");
+        }
+        return {static_cast<ssize_t>(rows), static_cast<ssize_t>(cols), n_bins};
+    }
+
   public:
     PixelHistogramImpl(int rows, int cols, int n_bins, T xmin, T xmax);
 
@@ -78,16 +87,8 @@ PixelHistogramImpl<T, StorageType>::PixelHistogramImpl(int rows, int cols,
                                                        int n_bins, T xmin,
                                                        T xmax)
     : m_axis(n_bins, xmin, xmax),
-      m_values(NDArray<StorageType, 3>({static_cast<ssize_t>(rows),
-                                        static_cast<ssize_t>(cols),
-                                        static_cast<ssize_t>(n_bins)},
-                                       StorageType{0})),
-      m_rows(rows), m_cols(cols) {
-    if (rows < 1 || cols < 1) {
-        throw std::invalid_argument(
-            "PixelHistogramImpl requires positive rows and cols");
-    }
-}
+      m_values(checked_shape(rows, cols, m_axis.n_bins()), StorageType{0}),
+      m_rows(rows), m_cols(cols) {}
 
 template <typename T, typename StorageType>
 void PixelHistogramImpl<T, StorageType>::fill(const NDView<T, 2> &frame) {

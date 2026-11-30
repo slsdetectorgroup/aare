@@ -59,7 +59,7 @@ Saving and restoring the state
 it with ``set_state()``, can be filled further. ``set_state()`` replaces the
 axes as well as the counts, so only the number of dimensions has to match.
 The counts of a state are always ``double`` and are converted to the type of
-the histogram that takes it; ``dtype`` only records the type of the counts
+the histogram that takes it, limited to the range of an integer type; ``dtype`` only records the type of the counts
 in the histogram the state was taken from.
 
 .. code-block:: c++

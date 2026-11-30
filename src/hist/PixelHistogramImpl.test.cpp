@@ -153,3 +153,11 @@ TEST_CASE("Check that row and column bounds are checked") {
     auto total = std::accumulate(v.begin(), v.end(), 0);
     REQUIRE(total == 0);
 }
+
+TEST_CASE("PixelHistogramImpl rejects a shape that is not positive") {
+    using Hist = aare::PixelHistogramImpl<double, uint32_t>;
+    REQUIRE_THROWS_AS(Hist(-1, 4, 10, 0.0, 1.0), std::invalid_argument);
+    REQUIRE_THROWS_AS(Hist(4, 0, 10, 0.0, 1.0), std::invalid_argument);
+    REQUIRE_THROWS_AS(Hist(4, 4, 0, 0.0, 1.0), std::invalid_argument);
+    REQUIRE_THROWS_AS(Hist(4, 4, 10, 1.0, 1.0), std::invalid_argument);
+}

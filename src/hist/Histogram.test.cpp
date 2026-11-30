@@ -89,6 +89,21 @@ TEST_CASE("UniformAxis edges end exactly on max", "[histogram]") {
     }
 }
 
+TEST_CASE("UniformAxis edges stay finite for a very wide range",
+          "[histogram]") {
+    // 99 * 1e307 is too large for a double
+    UniformAxis axis(100, 0.0, 1e307);
+    const auto edges = axis.edges();
+    const auto centers = axis.centers();
+
+    REQUIRE(edges(100) == 1e307);
+    for (ssize_t i = 0; i < 100; ++i) {
+        REQUIRE(std::isfinite(edges(i)));
+        REQUIRE(edges(i) < edges(i + 1));
+        REQUIRE(axis.index(centers(i)) == i);
+    }
+}
+
 TEST_CASE("UniformAxis bins follow the edges up to rounding", "[histogram]") {
     for (const auto &axis :
          {UniformAxis(33, 0.1, 0.7), UniformAxis(7, -1e-3, 1e12),
@@ -251,6 +266,38 @@ TEST_CASE("Histogram with integer bin counts", "[histogram]") {
 
     REQUIRE(hist.values()(0) == 2u);
     REQUIRE(hist.values()(1) == 1u);
+}
+
+TEST_CASE("Histogram with integer bin counts stops at the largest count",
+          "[histogram]") {
+    Histogram<1, uint8_t> hist(UniformAxis(2, 0.0, 2.0));
+    for (int i = 0; i < 300; ++i)
+        hist.fill(0.5);
+    hist.fill(1.5);
+    REQUIRE(hist.values()(0) == 255u);
+    REQUIRE(hist.values()(1) == 1u);
+
+    Histogram<1, uint8_t> other(UniformAxis(2, 0.0, 2.0));
+    for (int i = 0; i < 200; ++i)
+        other.fill(1.5);
+    other.fill(0.5);
+    hist += other;
+    REQUIRE(hist.values()(0) == 255u);
+    REQUIRE(hist.values()(1) == 201u);
+    hist += other;
+    REQUIRE(hist.values()(1) == 255u);
+
+    // Counts of a state that an integer cannot hold
+    auto state = Histogram<1>(UniformAxis(4, 0.0, 4.0)).state();
+    state.values(0) = 1000.0;
+    state.values(1) = -3.0;
+    state.values(2) = std::numeric_limits<double>::quiet_NaN();
+    state.values(3) = 7.0;
+    const Histogram<1, uint8_t> restored(state);
+    REQUIRE(restored.values()(0) == 255u);
+    REQUIRE(restored.values()(1) == 0u);
+    REQUIRE(restored.values()(2) == 0u);
+    REQUIRE(restored.values()(3) == 7u);
 }
 
 TEST_CASE("Histogram clear keeps the axes", "[histogram]") {

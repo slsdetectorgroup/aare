@@ -85,8 +85,9 @@ template <typename T> class UniformAxis {
     T edge(ssize_t i) const noexcept {
         if (i == m_n_bins)
             return m_max;
+        // The fraction first: i * (max - min) can be too large for T
         return m_min +
-               (static_cast<T>(i) * (m_max - m_min)) / static_cast<T>(m_n_bins);
+               (m_max - m_min) * (static_cast<T>(i) / static_cast<T>(m_n_bins));
     }
 
     /// The n_bins + 1 bin edges

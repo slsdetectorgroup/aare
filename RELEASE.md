@@ -189,6 +189,14 @@
 - ``PixelHistogram`` and ``PedestalTrackingPixelHistogram`` drop a NaN value
   instead of converting it to a bin, which was undefined behaviour and
   could count it in the first bin.
+- ``PixelHistogram`` and ``PedestalTrackingPixelHistogram`` reject an
+  ``xmin`` or ``xmax`` that is not finite, and a range too wide for
+  ``xmax - xmin`` to be finite, with ``ValueError``
+  (``std::invalid_argument`` in C++).
+- The last value of ``bin_edges()`` of ``PixelHistogram`` and
+  ``PedestalTrackingPixelHistogram`` is now exactly ``xmax``, and the edges
+  stay finite for a very wide range. The other edges can differ from before
+  in the last digit.
 - Fixed ``ClusterFinderMT`` occasionally dropping a frame, and with it one
   of the frame buffers of that thread, when the queue of the thread was
   full: ``find_clusters()`` and ``push_pedestal_frame()`` now wait for room

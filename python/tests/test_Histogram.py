@@ -103,6 +103,7 @@ def test_new_histogram_is_empty():
     assert np.array_equal(hist.axes[1].centers, [15.0, 45.0, 75.0])
     with pytest.raises(IndexError):
         hist.axes[2]
+    assert repr(hist) == "Histogram2D(shape=(2, 3), n_outside=0)"
 
 
 @pytest.mark.parametrize("ndim", [1, 2, 3])

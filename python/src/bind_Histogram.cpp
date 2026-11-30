@@ -7,6 +7,7 @@
 #include <array>
 #include <cstddef>
 #include <fmt/format.h>
+#include <fmt/ranges.h>
 #include <memory>
 #include <pybind11/numpy.h>
 #include <pybind11/operators.h>
@@ -21,10 +22,10 @@ using namespace ::aare;
 
 namespace {
 
-// Any sequence of numbers, converted to float64 if it is something else
 // The axis of a Histogram, UniformAxis in Python
 using Axis = UniformAxis<double>;
 
+// Any sequence of numbers, converted to float64 if it is something else
 using HistogramInput =
     py::array_t<double, py::array::c_style | py::array::forcecast>;
 
@@ -201,12 +202,7 @@ void define_histogram_binding(py::module &m, const char *class_name) {
             "The UniformAxis of each dimension, as a tuple.")
         .def_property_readonly(
             "shape",
-            [](const Hist &self) {
-                py::tuple shape(Ndim);
-                for (ssize_t d = 0; d < Ndim; ++d)
-                    shape[static_cast<size_t>(d)] = self.axis(d).n_bins();
-                return shape;
-            },
+            [](const Hist &self) { return py::tuple(py::cast(self.shape())); },
             "Number of bins along each dimension.")
         .def_property_readonly_static(
             "ndim", [](const py::object &) { return Ndim; },
@@ -229,13 +225,8 @@ void define_histogram_binding(py::module &m, const char *class_name) {
             )",
             py::arg("other"), py::return_value_policy::reference_internal)
         .def("__repr__", [class_name](const Hist &self) {
-            std::string shape;
-            for (ssize_t d = 0; d < Ndim; ++d) {
-                shape += fmt::format("{}{}", d > 0 ? ", " : "",
-                                     self.axis(d).n_bins());
-            }
             return fmt::format("{}(shape=({}), n_outside={})", class_name,
-                               shape, self.n_outside());
+                               fmt::join(self.shape(), ", "), self.n_outside());
         });
 
     def_state_file<HistogramState<Ndim>>(
