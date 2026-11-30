@@ -224,18 +224,20 @@ struct StateFormat<PixelHistogramState<StorageType>> {
     }
 };
 
-template <> struct StateFormat<HistogramAxisState> {
-    static constexpr std::string_view name = "HistogramAxis";
+template <> struct StateFormat<UniformAxisState> {
+    static constexpr std::string_view name = "UniformAxis";
     static constexpr uint64_t version = 1;
 
     template <typename Fields, typename State>
     static void fields(Fields &field, State &state) {
-        field("edges", state.edges);
+        field("min", state.min);
+        field("max", state.max);
     }
 };
 
 // One type in the file for every number of dimensions: the shape of
-// "values" and the number of axes tell them apart
+// "values" and the number of axes tell them apart. The shape also gives the
+// number of bins of each axis
 template <ssize_t Ndim> struct StateFormat<HistogramState<Ndim>> {
     static constexpr std::string_view name = "Histogram";
     static constexpr uint64_t version = 1;

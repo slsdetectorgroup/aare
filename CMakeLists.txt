@@ -442,6 +442,7 @@ set(PUBLICHEADERS
     include/aare/hist/PixelHistogram.hpp
     include/aare/hist/PixelHistogramImpl.hpp
     include/aare/hist/PedestalTrackingPixelHistogram.hpp
+    include/aare/hist/UniformAxis.hpp
     include/aare/GainMap.hpp
     include/aare/StrixelPixelRemapping/InclusiveROI.hpp
     include/aare/StrixelPixelRemapping/StrixelPixelRemapConfig.hpp

@@ -154,6 +154,10 @@ lives in `python/aare/transform.py` on top of C++ generators.
   `algorithm.hpp` holds small 1-D search helpers.
 - `hist/PixelHistogram` and `PedestalTrackingPixelHistogram` build per-pixel
   histograms across a frame series, multithreaded by row bands.
+- `hist/UniformAxis` is the one definition of evenly spaced bins
+  (`floor((x - min) * n_bins / (max - min))`, no comparison with the edges).
+  `Histogram` and `PixelHistogramImpl` both use it;
+  keep bin lookups there so the histograms agree.
 
 ### State files
 

@@ -63,7 +63,7 @@ from .calibration import *
 from ._aare import apply_calibration, count_switching_pixels
 from ._aare import calculate_pedestal, calculate_pedestal_float, calculate_pedestal_g0, calculate_pedestal_g0_float
 
-from ._aare import HistogramAxis, Histogram1D, Histogram2D, Histogram3D
+from ._aare import UniformAxis, Histogram1D, Histogram2D, Histogram3D
 from .Histogram import Histogram
 from ._aare import (
     PedestalTrackingPixelHistogram,

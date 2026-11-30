@@ -900,13 +900,12 @@ TEST_CASE("state file returns an InterpolatorState bit for bit",
 
 TEST_CASE("state file returns a HistogramState bit for bit", "[state-file]") {
     TemporaryStateFile file;
-    Histogram<2, uint32_t> hist(
-        HistogramAxis(3, 0.1, 0.7),
-        HistogramAxis(std::vector<double>{0.0, 1.0, 1e300}));
+    Histogram<2, uint32_t> hist(UniformAxis(3, 0.1, 0.7),
+                                UniformAxis(2, 0.0, 1e300));
     hist.fill(0.2, 0.5);
-    hist.fill(0.6, 5.0);
-    hist.fill(0.6, 5.0);
-    hist.fill(0.9, 5.0);
+    hist.fill(0.6, 7e299);
+    hist.fill(0.6, 7e299);
+    hist.fill(0.9, 7e299);
     const auto state = hist.state();
 
     save_state(state, file.path());
@@ -920,8 +919,10 @@ TEST_CASE("state file returns a HistogramState bit for bit", "[state-file]") {
     const auto loaded = load_state<HistogramState<2>>(file.path());
     REQUIRE(loaded.dtype == Dtype(typeid(uint32_t)));
     REQUIRE(loaded.axes.size() == 2);
-    REQUIRE((loaded.axes[0].edges == state.axes[0].edges));
-    REQUIRE((loaded.axes[1].edges == state.axes[1].edges));
+    REQUIRE(loaded.axes[0].min == 0.1);
+    REQUIRE(loaded.axes[0].max == 0.7);
+    REQUIRE(loaded.axes[1].min == 0.0);
+    REQUIRE(loaded.axes[1].max == 1e300);
     REQUIRE(loaded.n_outside == 1);
     REQUIRE((loaded.values == state.values));
 

@@ -1,21 +1,20 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 /*
-Histogram with a fixed number of dimensions and one axis of bin edges per
-dimension.
+Histogram with a fixed number of dimensions and one axis of evenly spaced
+bins per dimension.
 
-Bin policy: bin i of an axis holds edges[i] <= x < edges[i + 1]. A value
-below the first edge, at or above the last edge, or NaN is outside the axis.
-An entry that is outside any axis is not stored, only counted.
+Bin policy: that of UniformAxis. A value below the min of its axis, at or
+above the max, or NaN is outside the axis. An entry that is outside any axis
+is not stored, only counted.
 */
 
 #include "aare/Dtype.hpp"
 #include "aare/NDArray.hpp"
 #include "aare/NDView.hpp"
+#include "aare/hist/UniformAxis.hpp"
 
-#include <algorithm>
 #include <array>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <fmt/format.h>
@@ -27,161 +26,15 @@ An entry that is outside any axis is not stored, only counted.
 namespace aare {
 
 /**
- * @brief One axis of a Histogram: bin edges that increase strictly.
+ * @brief Range of one axis in a HistogramState.
  *
- * Bin i holds edges[i] <= x < edges[i + 1]. The edges alone define the
- * bins; evenly spaced edges are only found faster.
+ * The number of bins is the size of that dimension of the values.
  */
-class HistogramAxis {
-    std::vector<double> m_edges;
-    double m_min{};
-    double m_max{};
-    // n_bins / (max - min), used to guess the bin of an evenly spaced axis
-    double m_scale{};
-    bool m_uniform{};
-
-    // How far an edge may be from the evenly spaced position, in bin
-    // widths, for the axis to count as uniform. index() corrects the guess
-    // by one bin, which covers any deviation below half a bin.
-    static constexpr double uniform_tolerance = 1e-9;
-
-    void init() {
-        if (m_edges.size() < 2) {
-            throw std::invalid_argument(
-                "HistogramAxis requires at least two bin edges");
-        }
-        for (size_t i = 0; i < m_edges.size(); ++i) {
-            if (!std::isfinite(m_edges[i])) {
-                throw std::invalid_argument(
-                    "HistogramAxis requires finite bin edges");
-            }
-            if (i > 0 && !(m_edges[i] > m_edges[i - 1])) {
-                throw std::invalid_argument(
-                    "HistogramAxis requires strictly increasing bin edges");
-            }
-        }
-        m_min = m_edges.front();
-        m_max = m_edges.back();
-        const auto bins = static_cast<double>(m_edges.size() - 1);
-        const double width = (m_max - m_min) / bins;
-        m_scale = bins / (m_max - m_min);
-        m_uniform = std::isfinite(width) && std::isfinite(m_scale);
-        for (size_t i = 0; m_uniform && i < m_edges.size(); ++i) {
-            const double even = m_min + static_cast<double>(i) * width;
-            m_uniform =
-                std::abs(m_edges[i] - even) <= uniform_tolerance * width;
-        }
-    }
-
-  public:
-    /**
-     * @brief Axis with evenly spaced bins.
-     * @param n_bins Number of bins, at least one.
-     * @param min Lower edge of the first bin.
-     * @param max Upper edge of the last bin, which is outside the axis.
-     * @throws std::invalid_argument if n_bins is less than one or min and
-     * max are not finite with min < max.
-     */
-    HistogramAxis(ssize_t n_bins, double min, double max) {
-        if (n_bins < 1) {
-            throw std::invalid_argument(
-                "HistogramAxis requires at least one bin");
-        }
-        if (!std::isfinite(min) || !std::isfinite(max) || !(max > min)) {
-            throw std::invalid_argument(
-                "HistogramAxis requires finite min and max with min < max");
-        }
-        m_edges.resize(static_cast<size_t>(n_bins) + 1);
-        const double range = max - min;
-        for (ssize_t i = 0; i < n_bins; ++i) {
-            m_edges[static_cast<size_t>(i)] =
-                min +
-                (static_cast<double>(i) * range) / static_cast<double>(n_bins);
-        }
-        m_edges.back() = max;
-        init();
-    }
-
-    /**
-     * @brief Axis with the given bin edges.
-     * @param edges At least two finite edges that increase strictly. The
-     * last one is the upper edge of the last bin and is outside the axis.
-     * @throws std::invalid_argument if the edges are not valid.
-     */
-    explicit HistogramAxis(NDView<const double, 1> edges)
-        : m_edges(edges.begin(), edges.end()) {
-        init();
-    }
-
-    /// @copydoc HistogramAxis(NDView<const double, 1>)
-    explicit HistogramAxis(std::vector<double> edges)
-        : m_edges(std::move(edges)) {
-        init();
-    }
-
-    ssize_t n_bins() const noexcept {
-        return static_cast<ssize_t>(m_edges.size()) - 1;
-    }
+struct UniformAxisState {
     /// Lower edge of the first bin
-    double min() const noexcept { return m_min; }
+    double min{};
     /// Upper edge of the last bin
-    double max() const noexcept { return m_max; }
-    /// True if the edges are evenly spaced
-    bool is_uniform() const noexcept { return m_uniform; }
-
-    /**
-     * @brief Bin of a value.
-     * @return Index of the bin with edges[i] <= x < edges[i + 1], or -1 if
-     * x is outside the axis or NaN.
-     */
-    ssize_t index(double x) const noexcept {
-        if (!(x >= m_min && x < m_max))
-            return -1;
-        const double *edges = m_edges.data();
-        if (m_uniform) {
-            auto i = static_cast<ssize_t>((x - m_min) * m_scale);
-            i = std::min(i, n_bins() - 1);
-            // The guess can be one bin off next to an edge
-            if (x < edges[i])
-                --i;
-            else if (x >= edges[i + 1])
-                ++i;
-            return i;
-        }
-        return std::upper_bound(edges, edges + m_edges.size(), x) - edges - 1;
-    }
-
-    /// View of the n_bins + 1 bin edges. Valid as long as the axis.
-    NDView<const double, 1> edges() const {
-        return NDView<const double, 1>(
-            m_edges.data(), Shape<1>{static_cast<ssize_t>(m_edges.size())});
-    }
-
-    /// The n_bins bin centers
-    NDArray<double, 1> centers() const {
-        NDArray<double, 1> result(Shape<1>{n_bins()});
-        for (ssize_t i = 0; i < n_bins(); ++i) {
-            const auto bin = static_cast<size_t>(i);
-            result(i) = 0.5 * (m_edges[bin] + m_edges[bin + 1]);
-        }
-        return result;
-    }
-
-    /// Axes are equal if all their edges are equal
-    bool operator==(const HistogramAxis &other) const noexcept {
-        return m_edges == other.m_edges;
-    }
-    bool operator!=(const HistogramAxis &other) const noexcept {
-        return !(*this == other);
-    }
-};
-
-/**
- * @brief Bin edges of one axis in a HistogramState.
- */
-struct HistogramAxisState {
-    /// The n_bins + 1 bin edges
-    NDArray<double, 1> edges;
+    double max{};
 };
 
 /**
@@ -197,7 +50,7 @@ template <ssize_t Ndim> struct HistogramState {
     /// Not used by set_state()
     Dtype dtype{Dtype::NONE};
     /// One entry for each dimension
-    std::vector<HistogramAxisState> axes;
+    std::vector<UniformAxisState> axes;
     /// Number of entries that were outside the axes
     uint64_t n_outside{};
     /// Bin counts, one dimension for each axis
@@ -207,8 +60,8 @@ template <ssize_t Ndim> struct HistogramState {
 /**
  * @brief Histogram with Ndim dimensions.
  *
- * Every dimension has a HistogramAxis. An entry outside any of the axes is
- * counted in n_outside() and not stored. The histogram is not thread safe:
+ * Every dimension has a UniformAxis<double>. An entry outside any of the axes
+ * is counted in n_outside() and not stored. The histogram is not thread safe:
  * fill one histogram per thread and add them with operator+=.
  * @tparam Ndim Number of dimensions.
  * @tparam T Type of the bin counts.
@@ -218,26 +71,45 @@ template <ssize_t Ndim, typename T = double> class Histogram {
     static_assert(std::is_arithmetic_v<T>,
                   "Histogram requires an arithmetic type for the bin counts");
 
-    std::array<HistogramAxis, Ndim> m_axes;
+  public:
+    /// Type of the axis of each dimension
+    using Axis = UniformAxis<double>;
+
+  private:
+    std::array<Axis, Ndim> m_axes;
     NDArray<T, Ndim> m_values;
     uint64_t m_n_outside{};
 
-    static Shape<Ndim> shape_of(const std::array<HistogramAxis, Ndim> &axes) {
+    static Shape<Ndim> shape_of(const std::array<Axis, Ndim> &axes) {
         Shape<Ndim> shape{};
         for (size_t d = 0; d < axes.size(); ++d)
             shape[d] = axes[d].n_bins();
         return shape;
     }
 
-    template <size_t... I>
-    static std::array<HistogramAxis, Ndim>
-    axes_of(const HistogramState<Ndim> &state, std::index_sequence<I...>) {
-        check_state(state);
-        return {HistogramAxis(state.axes[I].edges.view())...};
+    // The axis of one dimension of a state, which must have that dimension
+    static Axis axis_of(const HistogramState<Ndim> &state, size_t d) {
+        try {
+            return Axis(state.values.shape(static_cast<ssize_t>(d)),
+                        state.axes[d].min, state.axes[d].max);
+        } catch (const std::invalid_argument &e) {
+            throw std::runtime_error(fmt::format(
+                "Invalid Histogram state, axis {}: {}", d, e.what()));
+        }
     }
 
-    static std::array<HistogramAxis, Ndim>
-    axes_of(const HistogramState<Ndim> &state) {
+    template <size_t... I>
+    static std::array<Axis, Ndim> axes_of(const HistogramState<Ndim> &state,
+                                          std::index_sequence<I...>) {
+        if (state.axes.size() != static_cast<size_t>(Ndim)) {
+            throw std::runtime_error(
+                fmt::format("Histogram state has {} axes, expected {}",
+                            state.axes.size(), Ndim));
+        }
+        return {axis_of(state, I)...};
+    }
+
+    static std::array<Axis, Ndim> axes_of(const HistogramState<Ndim> &state) {
         return axes_of(state,
                        std::make_index_sequence<static_cast<size_t>(Ndim)>{});
     }
@@ -268,7 +140,7 @@ template <ssize_t Ndim, typename T = double> class Histogram {
      * @param axes One axis for each dimension, in the order of the
      * dimensions of values().
      */
-    explicit Histogram(const std::array<HistogramAxis, Ndim> &axes)
+    explicit Histogram(const std::array<Axis, Ndim> &axes)
         : m_axes(axes), m_values(shape_of(axes), T{0}) {}
 
     /**
@@ -278,10 +150,9 @@ template <ssize_t Ndim, typename T = double> class Histogram {
     template <typename... Axes,
               typename = std::enable_if_t<
                   (sizeof...(Axes) == static_cast<size_t>(Ndim)) &&
-                  (std::is_same_v<std::decay_t<Axes>, HistogramAxis> && ...)>>
+                  (std::is_same_v<std::decay_t<Axes>, Axis> && ...)>>
     explicit Histogram(Axes &&...axes)
-        : Histogram(
-              std::array<HistogramAxis, Ndim>{std::forward<Axes>(axes)...}) {}
+        : Histogram(std::array<Axis, Ndim>{std::forward<Axes>(axes)...}) {}
 
     /**
      * @brief Construct a histogram from a state.
@@ -323,19 +194,12 @@ template <ssize_t Ndim, typename T = double> class Histogram {
         for (size_t d = 0; d < columns.size(); ++d)
             data[d] = columns[d].data();
 
-        T *values = m_values.data();
-        uint64_t n_outside = 0;
         std::array<double, Ndim> point{};
         for (ssize_t i = 0; i < n; ++i) {
             for (size_t d = 0; d < data.size(); ++d)
                 point[d] = data[d][i];
-            const ssize_t flat = flat_index(point);
-            if (flat < 0)
-                ++n_outside;
-            else
-                values[flat] += T{1};
+            fill_point(point);
         }
-        m_n_outside += n_outside;
     }
 
     /// View of the bin counts, one dimension for each axis. Valid as long
@@ -349,7 +213,7 @@ template <ssize_t Ndim, typename T = double> class Histogram {
      * @brief Axis of one dimension.
      * @throws std::out_of_range if there is no such dimension.
      */
-    const HistogramAxis &axis(ssize_t dimension) const {
+    const Axis &axis(ssize_t dimension) const {
         if (dimension < 0 || dimension >= Ndim) {
             throw std::out_of_range(
                 fmt::format("Histogram has {} dimensions, no dimension {}",
@@ -387,7 +251,7 @@ template <ssize_t Ndim, typename T = double> class Histogram {
         HistogramState<Ndim> state;
         state.dtype = Dtype(typeid(T));
         for (const auto &axis : m_axes) {
-            state.axes.push_back({NDArray<double, 1>(axis.edges())});
+            state.axes.push_back({axis.min(), axis.max()});
         }
         state.n_outside = m_n_outside;
         state.values = NDArray<double, Ndim>(m_values.shape());
@@ -402,26 +266,7 @@ template <ssize_t Ndim, typename T = double> class Histogram {
      * @throws std::runtime_error if the state is not valid, see set_state().
      */
     static void check_state(const HistogramState<Ndim> &state) {
-        if (state.axes.size() != static_cast<size_t>(Ndim)) {
-            throw std::runtime_error(
-                fmt::format("Histogram state has {} axes, expected {}",
-                            state.axes.size(), Ndim));
-        }
-        for (size_t d = 0; d < state.axes.size(); ++d) {
-            try {
-                HistogramAxis axis(state.axes[d].edges.view());
-                if (state.values.shape(static_cast<ssize_t>(d)) !=
-                    axis.n_bins()) {
-                    throw std::invalid_argument(
-                        fmt::format("values has {} bins, the edges give {}",
-                                    state.values.shape(static_cast<ssize_t>(d)),
-                                    axis.n_bins()));
-                }
-            } catch (const std::invalid_argument &e) {
-                throw std::runtime_error(fmt::format(
-                    "Invalid Histogram state, axis {}: {}", d, e.what()));
-            }
-        }
+        axes_of(state);
     }
 
     /**
@@ -429,8 +274,9 @@ template <ssize_t Ndim, typename T = double> class Histogram {
      *
      * The counts are converted to T, so the state can come from a histogram
      * with another type of bin counts; its dtype is not used.
-     * @param state State with one axis of valid edges for each dimension
-     * and values of the shape the axes give. The values are not checked.
+     * @param state State with one axis for each dimension, each with
+     * finite min < max, and values with at least one bin in each
+     * dimension. The values are not checked.
      * @throws std::runtime_error if the state is not valid. The histogram
      * is then left unchanged.
      */

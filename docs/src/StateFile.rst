@@ -212,8 +212,9 @@ that storage type:
    }
 
 The state of a ``Histogram`` holds one entry in ``axes`` for each dimension,
-with the bin edges of that axis, the number of entries that were outside the
-axes, and the counts. The counts are always ``"<f8"``, with one dimension
+with ``min`` and ``max`` of that axis, the number of entries that were
+outside the axes, and the counts. The shape of the counts gives the number
+of bins of each axis. The counts are always ``"<f8"``, with one dimension
 for each axis; ``dtype`` records the type of the counts in the histogram
 that wrote the file and is not needed to load it. A file loads into a
 histogram with the same number of dimensions:
@@ -228,11 +229,11 @@ histogram with the same number of dimensions:
        "version": 1,
        "dtype": "<f8",
        "axes": [
-         {"version": 1, "edges": {"dtype": "<f8", "shape": [101], "offset": 0}},
-         {"version": 1, "edges": {"dtype": "<f8", "shape": [4], "offset": 832}}
+         {"version": 1, "min": 0.0, "max": 1.0},
+         {"version": 1, "min": 0.0, "max": 8000.0}
        ],
        "n_outside": 17,
-       "values": {"dtype": "<f8", "shape": [100, 3], "offset": 896}
+       "values": {"dtype": "<f8", "shape": [100, 40], "offset": 0}
      }
    }
 

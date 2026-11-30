@@ -4,13 +4,13 @@
 
 ### New Features:
 
-- Added ``Histogram<Ndim, T>`` and ``HistogramAxis`` (``aare/hist/Histogram.hpp``),
-  a histogram with a fixed number of dimensions that counts entries. Each
-  axis has evenly spaced bins or given bin edges, a value on an edge belongs
-  to the bin above it, and entries outside the axes are counted in
-  ``n_outside()`` instead of stored. Histograms with equal axes are added
+- Added ``Histogram<Ndim, T>`` (``aare/hist/Histogram.hpp``) and
+  ``UniformAxis<T>`` (``aare/hist/UniformAxis.hpp``), a histogram with a
+  fixed number of dimensions that counts entries. Each axis has evenly
+  spaced bins over ``[min, max)``, and entries outside the axes are counted
+  in ``n_outside()`` instead of stored. Histograms with equal axes are added
   with ``+=``. In Python, ``aare.Histogram(*axes)`` creates one for one to
-  three ``aare.HistogramAxis`` with ``float64`` counts; ``fill()`` takes one
+  three ``aare.UniformAxis`` with ``float64`` counts; ``fill()`` takes one
   array for each dimension. The state (``HistogramState``) can be saved and
   loaded with ``save_state()`` and ``load_state()``, in Python also with
   ``Histogram.load_state(fname)`` for a new histogram.
@@ -186,6 +186,9 @@
 
 ### Bugfixes:
 
+- ``PixelHistogram`` and ``PedestalTrackingPixelHistogram`` drop a NaN value
+  instead of converting it to a bin, which was undefined behaviour and
+  could count it in the first bin.
 - Fixed ``ClusterFinderMT`` occasionally dropping a frame, and with it one
   of the frame buffers of that thread, when the queue of the thread was
   full: ``find_clusters()`` and ``push_pedestal_frame()`` now wait for room

@@ -28,12 +28,12 @@ def Histogram(*axes):
     stored.
 
     Args:
-        *axes: One to three ``HistogramAxis``, in the order of the
+        *axes: One to three ``UniformAxis``, in the order of the
             dimensions of ``values()``.
 
     Raises:
         ValueError: If there are no axes or more than three.
-        TypeError: If an axis is not a ``HistogramAxis``.
+        TypeError: If an axis is not a ``UniformAxis``.
     """
     cls = _get_histogram_class(len(axes))
     return cls(*axes)

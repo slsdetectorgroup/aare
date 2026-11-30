@@ -13,6 +13,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace py = pybind11;
@@ -21,28 +22,34 @@ using namespace ::aare;
 namespace {
 
 // Any sequence of numbers, converted to float64 if it is something else
+// The axis of a Histogram, UniformAxis in Python
+using Axis = UniformAxis<double>;
+
 using HistogramInput =
     py::array_t<double, py::array::c_style | py::array::forcecast>;
 
-py::array histogram_axis_edges(const HistogramAxis &axis) {
+py::array histogram_axis_edges(const Axis &axis) {
     return return_image_data(new NDArray<double, 1>(axis.edges()));
 }
 
-py::array histogram_axis_centers(const HistogramAxis &axis) {
+py::array histogram_axis_centers(const Axis &axis) {
     return return_image_data(new NDArray<double, 1>(axis.centers()));
 }
 
 void define_histogram_axis_binding(py::module &m) {
-    py::class_<HistogramAxis>(m, "HistogramAxis",
-                              R"(
-        One axis of a Histogram: bin edges that increase strictly.
+    py::class_<Axis>(m, "UniformAxis",
+                     R"(
+        One axis of a Histogram: evenly spaced bins over ``[min, max)``.
 
-        Bin ``i`` holds ``edges[i] <= x < edges[i + 1]``. A value below the
-        first edge, at or above the last edge, or NaN is outside the axis.
+        A value ``x`` is in bin ``floor((x - min) * n_bins / (max - min))``.
+        A value below ``min``, at or above ``max``, or NaN is outside the
+        axis. ``edges`` gives where the bins start and end; a value within
+        rounding error of an edge can be counted in the bin on the other
+        side of it.
         )")
         .def(py::init<ssize_t, double, double>(),
              R"(
-             Axis with evenly spaced bins.
+             Create an axis.
 
              Args:
                  n_bins: Number of bins, at least one.
@@ -54,33 +61,15 @@ void define_histogram_axis_binding(py::module &m) {
                      ``max`` are not finite with ``min < max``.
              )",
              py::arg("n_bins"), py::arg("min"), py::arg("max"))
-        .def(py::init([](const HistogramInput &edges) {
-                 return HistogramAxis(make_const_view_1d(edges));
-             }),
-             R"(
-             Axis with the given bin edges.
-
-             Args:
-                 edges: 1D sequence of at least two finite edges that
-                     increase strictly.
-
-             Raises:
-                 ValueError: If the edges are not valid.
-             )",
-             py::arg("edges"))
-        .def_property_readonly("n_bins", &HistogramAxis::n_bins,
-                               "Number of bins.")
-        .def_property_readonly("min", &HistogramAxis::min,
+        .def_property_readonly("n_bins", &Axis::n_bins, "Number of bins.")
+        .def_property_readonly("min", &Axis::min,
                                "Lower edge of the first bin.")
-        .def_property_readonly("max", &HistogramAxis::max,
-                               "Upper edge of the last bin.")
-        .def_property_readonly("is_uniform", &HistogramAxis::is_uniform,
-                               "True if the edges are evenly spaced.")
+        .def_property_readonly("max", &Axis::max, "Upper edge of the last bin.")
         .def_property_readonly("edges", &histogram_axis_edges,
                                "The ``n_bins + 1`` bin edges, as a copy.")
         .def_property_readonly("centers", &histogram_axis_centers,
                                "The ``n_bins`` bin centers.")
-        .def("index", &HistogramAxis::index,
+        .def("index", &Axis::index,
              R"(
              Bin of a value.
 
@@ -89,53 +78,41 @@ void define_histogram_axis_binding(py::module &m) {
                  outside the axis or NaN.
              )",
              py::arg("x"))
-        .def("__len__", &HistogramAxis::n_bins)
+        .def("__len__", &Axis::n_bins)
         .def(py::self == py::self)
         .def(py::self != py::self)
-        .def("__repr__", [](const HistogramAxis &self) {
-            return fmt::format("HistogramAxis(n_bins={}, min={}, max={}, {})",
-                               self.n_bins(), self.min(), self.max(),
-                               self.is_uniform() ? "evenly spaced"
-                                                 : "variable width");
+        .def("__repr__", [](const Axis &self) {
+            return fmt::format("UniformAxis(n_bins={}, min={}, max={})",
+                               self.n_bins(), self.min(), self.max());
         });
 }
 
-template <ssize_t Ndim>
-std::array<HistogramAxis, Ndim> histogram_axes_from(const py::args &args) {
-    if (args.size() != static_cast<size_t>(Ndim)) {
+// One axis for each index in I, from the arguments of a constructor
+template <size_t... I>
+std::array<Axis, sizeof...(I)> histogram_axes_from(const py::args &args,
+                                                   std::index_sequence<I...>) {
+    constexpr size_t ndim = sizeof...(I);
+    if (args.size() != ndim) {
         throw py::type_error(fmt::format("Histogram{}D takes {} axes, got {}",
-                                         Ndim, Ndim, args.size()));
+                                         ndim, ndim, args.size()));
     }
-    std::vector<HistogramAxis> axes;
     for (const auto &arg : args) {
-        if (!py::isinstance<HistogramAxis>(arg)) {
-            throw py::type_error(
-                "Histogram axes must be HistogramAxis objects");
+        if (!py::isinstance<Axis>(arg)) {
+            throw py::type_error("Histogram axes must be UniformAxis objects");
         }
-        axes.push_back(arg.cast<HistogramAxis>());
     }
-    std::array<HistogramAxis, Ndim> result = [&axes]() {
-        if constexpr (Ndim == 1)
-            return std::array<HistogramAxis, Ndim>{axes[0]};
-        else if constexpr (Ndim == 2)
-            return std::array<HistogramAxis, Ndim>{axes[0], axes[1]};
-        else
-            return std::array<HistogramAxis, Ndim>{axes[0], axes[1], axes[2]};
-    }();
-    return result;
+    return {args[I].template cast<Axis>()...};
 }
 
 template <ssize_t Ndim>
 void define_histogram_binding(py::module &m, const char *class_name) {
-    static_assert(Ndim >= 1 && Ndim <= 3,
-                  "histogram_axes_from builds one to three axes");
     using Hist = Histogram<Ndim, double>;
 
     const std::string doc = fmt::format(
         R"(
         Histogram with {} dimension(s), float64 values and float64 bin counts.
 
-        Every dimension has a HistogramAxis. An entry outside any of the axes
+        Every dimension has a UniformAxis. An entry outside any of the axes
         is counted in ``n_outside`` and not stored. Use ``aare.Histogram`` to
         create a histogram with the class that fits the number of axes.
         )",
@@ -143,13 +120,15 @@ void define_histogram_binding(py::module &m, const char *class_name) {
 
     py::class_<Hist> cls(m, class_name, doc.c_str());
     cls.def(py::init([](const py::args &axes) {
-                return std::make_unique<Hist>(histogram_axes_from<Ndim>(axes));
+                return std::make_unique<Hist>(histogram_axes_from(
+                    axes,
+                    std::make_index_sequence<static_cast<size_t>(Ndim)>{}));
             }),
             R"(
             Create an empty histogram.
 
             Args:
-                *axes: One HistogramAxis for each dimension, in the order of
+                *axes: One UniformAxis for each dimension, in the order of
                     the dimensions of ``values()``.
             )")
         .def(
@@ -211,24 +190,6 @@ void define_histogram_binding(py::module &m, const char *class_name) {
                 A copy of the counts as a numpy array with one dimension for
                 each axis.
             )")
-        .def(
-            "axis",
-            [](const Hist &self, ssize_t dimension) {
-                return self.axis(dimension);
-            },
-            "The HistogramAxis of one dimension.", py::arg("dimension"))
-        .def(
-            "edges",
-            [](const Hist &self, ssize_t dimension) {
-                return histogram_axis_edges(self.axis(dimension));
-            },
-            "The bin edges of one dimension.", py::arg("dimension"))
-        .def(
-            "centers",
-            [](const Hist &self, ssize_t dimension) {
-                return histogram_axis_centers(self.axis(dimension));
-            },
-            "The bin centers of one dimension.", py::arg("dimension"))
         .def_property_readonly(
             "axes",
             [](const Hist &self) {
@@ -237,7 +198,7 @@ void define_histogram_binding(py::module &m, const char *class_name) {
                     axes[static_cast<size_t>(d)] = py::cast(self.axis(d));
                 return axes;
             },
-            "The axes of all dimensions as a tuple.")
+            "The UniformAxis of each dimension, as a tuple.")
         .def_property_readonly(
             "shape",
             [](const Hist &self) {

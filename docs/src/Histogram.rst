@@ -2,14 +2,13 @@ Histogram
 =========
 
 ``Histogram<Ndim, T>`` counts entries in a fixed number of dimensions. Each
-dimension has a ``HistogramAxis`` of bin edges, either evenly spaced or
-given one by one. The Python interface is described in
-:doc:`python/histogram/pyHistogram`.
+dimension has a ``UniformAxis<double>`` of evenly spaced bins. The Python
+interface is described in :doc:`python/histogram/pyHistogram`.
 
 .. note::
 
-    ``Histogram`` only counts entries. It has no weights, no overflow bins
-    and no projections or slices. For those, fill a
+    ``Histogram`` only counts entries. It has no weights, no overflow bins,
+    no bins of varying width and no projections or slices. For those, fill a
     `boost-histogram <https://boost-histogram.readthedocs.io/en/latest/>`_
     from ``values()`` and the edges in Python.
 
@@ -17,11 +16,10 @@ given one by one. The Python interface is described in
 
    #include "aare/hist/Histogram.hpp"
 
-   // 100 evenly spaced bins in two dimensions, given edges in the third
-   aare::Histogram<3> hist(
-       aare::HistogramAxis(100, 0.0, 1.0),
-       aare::HistogramAxis(100, 0.0, 1.0),
-       aare::HistogramAxis(std::vector<double>{0.0, 2000.0, 4000.0, 8000.0}));
+   // 100 bins over [0, 1) in two dimensions, 40 over [0, 8000) in the third
+   aare::Histogram<3> hist(aare::UniformAxis(100, 0.0, 1.0),
+                           aare::UniformAxis(100, 0.0, 1.0),
+                           aare::UniformAxis(40, 0.0, 8000.0));
 
    hist.fill(0.31, 0.72, 5900.0);          // one entry
    hist.fill({x.view(), y.view(), z.view()}); // one array for each dimension
@@ -31,19 +29,21 @@ given one by one. The Python interface is described in
 Bins
 ----
 
-Bin ``i`` of an axis holds ``edges[i] <= x < edges[i + 1]``, so a value on
-an edge belongs to the bin above it and the last edge is outside the axis.
-This is the convention of boost-histogram; ``numpy.histogram`` differs in
-that it puts a value on the last edge in the last bin. A value below the
-first edge, at or above the last edge, or NaN is outside the axis.
+An axis has ``n_bins`` bins of equal width over ``[min, max)``. A value
+``x`` is in bin ``floor((x - min) * n_bins / (max - min))``, so a value on
+an edge belongs to the bin above it and ``max`` is outside the axis. This is
+the convention of boost-histogram; ``numpy.histogram`` differs in that it
+puts a value on the last edge in the last bin. A value below ``min``, at or
+above ``max``, or NaN is outside the axis.
+
+The bin is found with one subtraction and one multiplication and is not
+compared with the edges afterwards, which keeps filling fast. A value within
+rounding error of an edge can therefore be counted in the bin on the other
+side of it. ``PixelHistogram`` and ``PedestalTrackingPixelHistogram`` use
+the same axis, with their own value type, and so the same bins.
 
 An entry with a value outside any of its axes is not stored. It increases
 ``n_outside()`` by one, however many of its values are outside.
-
-The edges alone define the bins. ``HistogramAxis(n_bins, min, max)`` and an
-axis given the same edges are equal, and an axis whose edges are evenly
-spaced finds the bin with a multiplication instead of a search, whichever
-way it was created. ``is_uniform()`` tells whether that is the case.
 
 Several threads
 ---------------
@@ -71,19 +71,20 @@ in the histogram the state was taken from.
    aare::Histogram<3> restored(
        aare::load_state<aare::HistogramState<3>>("eta.aare"));
 
-``set_state()`` throws if the state does not have one axis of valid edges
-for each dimension, or counts of another shape than the axes give, and then
-leaves the histogram unchanged. State files can be written for one to three
+A state holds ``min`` and ``max`` of each axis; the number of bins is the
+shape of the counts. ``set_state()`` throws if the state does not have one
+axis with ``min < max`` for each dimension, or counts without bins in a
+dimension, and then leaves the histogram unchanged. State files can be written for one to three
 dimensions; the format is described in :doc:`StateFile`.
 
 API
 ---
 
-.. doxygenclass:: aare::HistogramAxis
+.. doxygenclass:: aare::UniformAxis
    :members:
    :undoc-members:
 
-.. doxygenstruct:: aare::HistogramAxisState
+.. doxygenstruct:: aare::UniformAxisState
    :members:
    :undoc-members:
 

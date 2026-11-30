@@ -5,6 +5,8 @@
 #include "aare/NDArray.hpp"
 #include "aare/hist/PixelHistogramImpl.hpp"
 
+#include <limits>
+
 TEST_CASE("PixelHistogramImpl construct a small histogram and fill with a few "
           "values") {
     int rows = 3;
@@ -125,6 +127,7 @@ TEST_CASE("Check that values outside the range do not affect the histogram") {
     hist.fill(0, 0, -0.1); // below range
     hist.fill(0, 0, 1.0);  // at upper edge (should be out of range)
     hist.fill(0, 0, 1.1);  // above range
+    hist.fill(0, 0, std::numeric_limits<double>::quiet_NaN());
 
     auto v = hist.view();
     auto total = std::accumulate(v.begin(), v.end(), 0);
