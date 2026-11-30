@@ -42,18 +42,62 @@ Factory
 Example
 -------
 
-.. code-block:: python
+.. testsetup::
+
+   import numpy as np
+
+   initialization_frames = np.full((4, 2, 3), 100, dtype=np.uint16)
+   initialization_frames[0::2] += 2
+   initialization_frames[1::2] -= 2
+
+Here ``initialization_frames`` is a stack of dark frames with dtype ``uint16``
+and shape ``(n_frames, rows, cols)``. Push the frames to the pedestal, then
+read the mean and the noise of each pixel:
+
+.. testcode::
 
    import numpy as np
    from aare import Pedestal
 
-   pedestal = Pedestal(512, 1024, n_samples=100, dtype=np.float32)
+   pedestal = Pedestal(rows=2, cols=3, n_samples=100, dtype=np.float32)
 
    for frame in initialization_frames:
        pedestal.push(frame)
 
+   # The mean and std can be requested even if fewer than n_samples frames
+   # have been pushed
    mean = pedestal.mean()
    noise = pedestal.std()
+
+.. testcode::
+   :hide:
+
+   # The frames alternate between 102 and 98
+   assert mean.dtype == np.float32
+   assert noise.dtype == np.float32
+   np.testing.assert_array_equal(mean, np.full((2, 3), 100))
+   np.testing.assert_array_equal(noise, np.full((2, 3), 2))
+
+Saving and restoring the state
+------------------------------
+
+``save_state()`` writes everything the pedestal has accumulated to a state
+file, and a pedestal that loads the file continues exactly where the stored
+one stopped. ``Pedestal.load_state(filename, dtype=None)`` returns a new
+pedestal with the image shape, ``n_samples`` and, unless one is given, the
+``dtype`` stored in the file. ``pedestal.load_state(filename)`` replaces the
+state of an existing pedestal, which must have the image shape stored in
+the file and keeps its ``dtype``; if the file cannot be loaded, the pedestal
+is left unchanged. The file format is described in :doc:`../../StateFile`.
+
+.. code:: python
+
+   pedestal.save_state("dark.aare")
+
+   pedestal = Pedestal.load_state("dark.aare")   # a new pedestal
+   other.load_state("dark.aare")                 # an existing one
+
+.. autofunction:: aare.Pedestal.load_state
 
 Complete API
 ------------

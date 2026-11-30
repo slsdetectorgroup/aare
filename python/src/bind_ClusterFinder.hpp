@@ -11,6 +11,7 @@
 
 #include "module_config.hpp"
 #include "np_helper.hpp"
+#include "state_file.hpp"
 
 #include <cstdint>
 #include <filesystem>
