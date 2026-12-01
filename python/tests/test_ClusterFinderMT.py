@@ -4,6 +4,8 @@ import numpy as np
 import pytest
 from test_ClusterFinderImpl import N_SAMPLES, SHAPE, _test_frames
 
+from aare import _aare
+
 from aare import (
     ClusterVectorSink,
     ClusterFile,
@@ -87,6 +89,21 @@ def test_cluster_finder_mt_continues_from_state_file(tmp_path, dtype):
             restored.noise(thread_index), uninterrupted.noise(thread_index)
         )
 
+
+def test_cluster_finder_mt_set_nSigma_before_pedestal_is_ready():
+    shape = [10, 10]
+    n_samples = 4
+    cf =  _aare.ClusterFinderMT_Cluster3x3i(
+        shape, n_threads=2, min_pedestal_samples=n_samples
+    )
+    assert not cf.pedestal_ready()
+
+    cf.set_nSigma(50)
+
+    for i in range(n_samples):
+        cf.push_pedestal_frame(np.full(shape, 98 + 4 * (i % 2), dtype=np.uint16))
+    assert cf.pedestal_ready()
+    cf.stop()
 
 def test_cluster_finder_mt_load_state_takes_another_dtype(tmp_path):
     original = _finder_mt(np.int32)
