@@ -20,24 +20,24 @@ namespace {
 
 using ClusterType = Cluster<int32_t, 3, 3>;
 
-constexpr size_t n_threads = 2;
-constexpr size_t queue_depth = 16;
-constexpr size_t min_pedestal_samples = 4;
-const Shape<2> image_size{10, 10};
+constexpr size_t test_n_threads = 2;
+constexpr size_t test_queue_depth = 16;
+constexpr size_t test_min_pedestal_samples = 4;
+const Shape<2> test_image_size{10, 10};
 
 // Pedestal of 100 with a noise of 2, so a 130 ADU pixel is one cluster at
 // nSigma 5.
 template <typename CF> void push_pedestal(CF &cf) {
-    NDArray<uint16_t, 2> low(image_size, 98);
-    NDArray<uint16_t, 2> high(image_size, 102);
-    for (size_t i = 0; i < min_pedestal_samples / 2; ++i) {
+    NDArray<uint16_t, 2> low(test_image_size, 98);
+    NDArray<uint16_t, 2> high(test_image_size, 102);
+    for (size_t i = 0; i < test_min_pedestal_samples / 2; ++i) {
         cf.push_pedestal_frame(low.view());
         cf.push_pedestal_frame(high.view());
     }
 }
 
 template <typename CF> void push_hits(CF &cf, uint64_t n_frames) {
-    NDArray<uint16_t, 2> hit(image_size, 100);
+    NDArray<uint16_t, 2> hit(test_image_size, 100);
     hit(5, 5) = 130;
     for (uint64_t i = 0; i < n_frames; ++i) {
         cf.find_clusters(hit.view(), i + 1);
@@ -77,14 +77,15 @@ static_assert(
 TEST_CASE("ClusterFinder with a ClusterVectorSink collects all frames") {
     const uint64_t n_frames = 20;
     ClusterFinder<ClusterVectorSink<ClusterType>> cf(
-        image_size, 5.0, 200, n_threads, queue_depth, min_pedestal_samples);
+        test_image_size, 5.0, 200, test_n_threads, test_queue_depth,
+        test_min_pedestal_samples);
     REQUIRE(cf.running());
 
     push_pedestal(cf);
     REQUIRE(cf.pedestal_ready());
     push_hits(cf, n_frames);
 
-    CHECK(cf.pedestal().shape() == image_size);
+    CHECK(cf.pedestal().shape() == test_image_size);
     cf.stop();
     CHECK_FALSE(cf.running());
 
@@ -107,7 +108,8 @@ TEST_CASE("ClusterFinder with a ClusterVectorSink collects all frames") {
 
 TEST_CASE("ClusterFinder destructor stops a running finder and sink") {
     ClusterFinder<ClusterVectorSink<ClusterType>> cf(
-        image_size, 5.0, 200, n_threads, queue_depth, min_pedestal_samples);
+        test_image_size, 5.0, 200, test_n_threads, test_queue_depth,
+        test_min_pedestal_samples);
     push_pedestal(cf);
     push_hits(cf, 5);
     // no explicit stop, the destructor must join all threads
@@ -118,8 +120,8 @@ TEST_CASE("ClusterFinder with a ClusterFileSink writes all frames") {
     TemporaryPath tmp;
     {
         ClusterFinder<ClusterFileSink<ClusterType>> cf(
-            image_size, 5.0, 200, n_threads, queue_depth, min_pedestal_samples,
-            tmp.path());
+            test_image_size, 5.0, 200, test_n_threads, test_queue_depth,
+            test_min_pedestal_samples, tmp.path());
         push_pedestal(cf);
         push_hits(cf, n_frames);
         cf.stop();
