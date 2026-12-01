@@ -89,7 +89,7 @@ void define_ClusterFinderImpl(py::module &m, const std::string &typestr) {
             },
             py::arg("frame").noconvert(), py::arg("frame_number") = 0);
 
-    def_state_file<aare::ClusterFinderState>(
+    def_state_file<aare::ClusterFinderImplState>(
         cls,
         "Write the complete state of the cluster finder to a state "
         "file, "
@@ -141,7 +141,8 @@ void define_ClusterFinderImpl(py::module &m, const std::string &typestr) {
         "from_state_file",
         [](const std::filesystem::path &filename, size_t capacity) {
             return ClusterFinderImpl<ClusterType, uint16_t, pd_type>(
-                aare::load_state<aare::ClusterFinderState>(filename), capacity);
+                aare::load_state<aare::ClusterFinderImplState>(filename),
+                capacity);
         },
         py::arg("filename"), py::arg("capacity") = 1'000'000,
         "Create a cluster finder impl of this cluster size and dtype from a "

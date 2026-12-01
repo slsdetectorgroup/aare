@@ -16,27 +16,26 @@
 namespace aare {
 
 /**
- * @brief Complete state of a ClusterFinder as plain data.
+ * @brief Complete state of a ClusterFinderImpl as plain data.
  *
- * Returned by ClusterFinder::state() and accepted by
- * ClusterFinder::set_state() and the ClusterFinder constructor, so that a
- * finder can be stored and later continued exactly where it stopped. A
- * state can only be given to a finder with the same cluster size and image
- * shape. It does not depend on the other types of the finder it was taken
- * from: n_sigma and the threshold are always double, and the pedestal is a
- * FastPedestalState. cluster_dtype only records the value type of the
- * clusters, for whoever restores the state and wants the same kind of
- * finder.
+ * Returned by ClusterFinderImpl::state() and accepted by
+ * ClusterFinderImpl::set_state() and the ClusterFinderImpl constructor, so that
+ * a finder can be stored and later continued exactly where it stopped. A state
+ * can only be given to a finder with the same cluster size and image shape. It
+ * does not depend on the other types of the finder it was taken from: n_sigma
+ * and the threshold are always double, and the pedestal is a FastPedestalState.
+ * cluster_dtype only records the value type of the clusters, for whoever
+ * restores the state and wants the same kind of finder.
  *
  * The threshold is part of the state because it is not kept in step with
  * the pedestal: it is the noise multiplied by n_sigma at the time of the
- * last ClusterFinder::update_threshold(), while finding clusters keeps
+ * last ClusterFinderImpl::update_threshold(), while finding clusters keeps
  * updating the pedestal.
  *
  * Clusters that were found but not yet taken with
- * ClusterFinder::steal_clusters() are not part of the state.
+ * ClusterFinderImpl::steal_clusters() are not part of the state.
  */
-struct ClusterFinderState {
+struct ClusterFinderImplState {
     /// Value type of the clusters of the finder the state was taken from.
     /// Not used by set_state()
     Dtype cluster_dtype{Dtype::NONE};
@@ -93,7 +92,7 @@ class ClusterFinderImpl {
      * @param capacity Initial cluster-vector capacity.
      * @throws std::runt
      */
-    explicit ClusterFinderImpl(const ClusterFinderState &state,
+    explicit ClusterFinderImpl(const ClusterFinderImplState &state,
                                size_t capacity = 1000000)
         : ClusterFinderImpl(state.threshold.shape(),
                             static_cast<PEDESTAL_TYPE>(state.n_sigma), capacity,
@@ -108,13 +107,13 @@ class ClusterFinderImpl {
      * whether its pedestal is still initializing or ready. Clusters that
      * have not been taken with steal_clusters() are not included.
      */
-    ClusterFinderState state() const {
-        ClusterFinderState state{Dtype(typeid(CT)),
-                                 ClusterSizeX,
-                                 ClusterSizeY,
-                                 static_cast<double>(m_nSigma),
-                                 NDArray<double, 2>(m_image_size),
-                                 m_pedestal.state()};
+    ClusterFinderImplState state() const {
+        ClusterFinderImplState state{Dtype(typeid(CT)),
+                                     ClusterSizeX,
+                                     ClusterSizeY,
+                                     static_cast<double>(m_nSigma),
+                                     NDArray<double, 2>(m_image_size),
+                                     m_pedestal.state()};
         for (ssize_t i = 0; i < m_threshold.size(); ++i) {
             state.threshold[i] = static_cast<double>(m_threshold[i]);
         }
@@ -126,7 +125,7 @@ class ClusterFinderImpl {
      * the finder.
      * @throws std::runtime_error if the state is not valid, see set_state().
      */
-    void check_state(const ClusterFinderState &state) const {
+    void check_state(const ClusterFinderImplState &state) const {
         if (state.cluster_size_x != ClusterSizeX ||
             state.cluster_size_y != ClusterSizeY) {
             throw std::runtime_error(fmt::format(
@@ -160,7 +159,7 @@ class ClusterFinderImpl {
      * @throws std::runtime_error if the state is not valid. The finder is
      * then left unchanged.
      */
-    void set_state(const ClusterFinderState &state) {
+    void set_state(const ClusterFinderImplState &state) {
         check_state(state);
         m_pedestal.set_state(state.pedestal);
 

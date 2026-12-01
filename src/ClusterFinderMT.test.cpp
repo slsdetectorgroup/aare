@@ -380,7 +380,8 @@ std::vector<FoundCluster> sorted_clusters(StateFinderMT &finder) {
     return found;
 }
 
-bool same_state(const ClusterFinderState &a, const ClusterFinderState &b) {
+bool same_state(const ClusterFinderImplState &a,
+                const ClusterFinderImplState &b) {
     return a.cluster_dtype == b.cluster_dtype &&
            a.cluster_size_x == b.cluster_size_x &&
            a.cluster_size_y == b.cluster_size_y && a.n_sigma == b.n_sigma &&

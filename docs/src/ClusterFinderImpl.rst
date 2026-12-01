@@ -7,7 +7,7 @@ Saving and restoring the state
 ------------------------------
 
 ``state()`` returns what a cluster finder has accumulated as a plain
-``ClusterFinderState``: the state of its pedestal, ``nSigma`` and the
+``ClusterFinderImplState``: the state of its pedestal, ``nSigma`` and the
 threshold. A finder constructed from that state, or given it with
 ``set_state()``, continues exactly as the original would, whether its
 pedestal was still initializing or already ready.
@@ -33,7 +33,7 @@ Take them first if they are needed.
    aare::ClusterFinder<aare::Cluster<int32_t, 3, 3>> finder({400, 400});
    // ... push pedestal frames, find clusters ...
    auto clusters = finder.steal_clusters();
-   aare::ClusterFinderState state = finder.state();
+   aare::ClusterFinderImplState state = finder.state();
 
    // Later, possibly in another process once the state has been stored
    aare::ClusterFinder<aare::Cluster<int32_t, 3, 3>> restored(state);
@@ -75,9 +75,9 @@ write it to a state file with ``save_state()`` and read it back with
    aare::save_state(finder.state(), "finder.aare");
 
    aare::ClusterFinder<aare::Cluster<int32_t, 3, 3>> restored(
-       aare::load_state<aare::ClusterFinderState>("finder.aare"));
+       aare::load_state<aare::ClusterFinderImplState>("finder.aare"));
 
-.. doxygenstruct:: aare::ClusterFinderState
+.. doxygenstruct:: aare::ClusterFinderImplState
    :members:
 
 API

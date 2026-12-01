@@ -18,7 +18,7 @@ std::string read_state_header(const std::filesystem::path &fname);
 /**
  * @brief Write a state to a file.
  * @tparam State The state struct of a class that has one, such as
- * FastPedestalState or ClusterFinderState; docs/src/StateFile.rst lists
+ * FastPedestalState or ClusterFinderImplState; docs/src/StateFile.rst lists
  * them. Any other type fails to link.
  * @param state State to write, as returned by state() of its class. Every
  * dtype in it must be set and every number outside its arrays finite.

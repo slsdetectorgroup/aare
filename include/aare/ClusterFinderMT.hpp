@@ -68,7 +68,7 @@ class FramePool {
  * ClusterFinderMT::set_state() and the ClusterFinderMT constructor. Each
  * thread has its own cluster finder, and their pedestals drift apart while
  * clusters are found, because every thread updates its pedestal from the
- * frames it is given. The state therefore holds one ClusterFinderState per
+ * frames it is given. The state therefore holds one ClusterFinderImplState per
  * thread, and which thread takes the next frame, so that a finder given the
  * state hands every further frame to the thread that would have had it.
  *
@@ -77,7 +77,7 @@ class FramePool {
  */
 struct ClusterFinderMTState {
     /// State of the cluster finder of each thread, in thread order
-    std::vector<ClusterFinderState> finders;
+    std::vector<ClusterFinderImplState> finders;
     /// Index of the thread that takes the next frame given to
     /// find_clusters()
     uint64_t next_thread{};
@@ -405,7 +405,7 @@ class ClusterFinderMT {
      * @throws std::runtime_error if the index is out of range or the state
      * is not valid. The finder is then left unchanged.
      */
-    void set_state(const ClusterFinderState &state,
+    void set_state(const ClusterFinderImplState &state,
                    std::optional<size_t> thread_index = std::nullopt) {
         if (thread_index) {
             idle_finder(*thread_index).set_state(state);

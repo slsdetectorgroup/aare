@@ -171,7 +171,7 @@ format.
 
 - **State struct.** The class hands out a plain-data struct and takes it
   back (`state()`, `set_state()` and a constructor; `FastPedestalState`,
-  `PedestalState`, `ClusterFinderState`, `ClusterFinderMTState`,
+  `PedestalState`, `ClusterFinderImplState`, `ClusterFinderMTState`,
   `VarClusterFinderState`, `PixelHistogramState<StorageType>`,
   `PedestalTrackingPixelHistogramState`, `InterpolatorState`). It lives in the header of
   its class, holds no redundant fields and knows nothing about files. It

@@ -18,7 +18,7 @@ can be stored this way.
        aare::load_state<aare::FastPedestalState>("dark.aare"));
 
 A cluster finder is stored the same way, with ``finder.state()`` and
-``load_state<aare::ClusterFinderState>()``, see :doc:`ClusterFinder`.
+``load_state<aare::ClusterFinderImplState>()``, see :doc:`ClusterFinder`.
 
 In Python the same file is written with ``pedestal.save_state()`` and read
 with ``FastPedestal.load_state()``, which returns a new pedestal, or
@@ -135,7 +135,7 @@ list of such objects:
      }
    }
 
-The fields are those of ``ClusterFinderState``, see :doc:`ClusterFinder`.
+The fields are those of ``ClusterFinderImplState``, see :doc:`ClusterFinder`.
 ``cluster_size_x`` and ``cluster_size_y`` are the number of columns and rows
 of a cluster; the state can only be loaded into a finder with that cluster
 size. ``cluster_dtype`` is the value type of the clusters of the finder that

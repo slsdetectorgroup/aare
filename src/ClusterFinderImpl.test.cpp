@@ -62,8 +62,8 @@ NDArray<double, 2> scaled_noise(Finder &finder, double n_sigma) {
     return threshold;
 }
 
-bool same_finder_state(const ClusterFinderState &a,
-                       const ClusterFinderState &b) {
+bool same_finder_state(const ClusterFinderImplState &a,
+                       const ClusterFinderImplState &b) {
     return a.cluster_dtype == b.cluster_dtype &&
            a.cluster_size_x == b.cluster_size_x &&
            a.cluster_size_y == b.cluster_size_y && a.n_sigma == b.n_sigma &&
@@ -399,7 +399,7 @@ TEST_CASE("cluster finder rejects an invalid state and stays unchanged",
     REQUIRE_THROWS_AS(Finder(no_samples), std::runtime_error);
 
     // An empty state has no shape to construct from
-    REQUIRE_THROWS_AS(Finder(ClusterFinderState{}), std::runtime_error);
+    REQUIRE_THROWS_AS(Finder(ClusterFinderImplState{}), std::runtime_error);
 
     REQUIRE(same_finder_state(finder.state(), before));
     // The clusters found before the failed calls are still there

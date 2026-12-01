@@ -114,7 +114,7 @@ void define_ClusterFinderMT(py::module &m, const std::string &typestr) {
                 aare::read_state_header(filename));
             if (header.attr("get")("type").equal(py::str("ClusterFinder"))) {
                 self.set_state(
-                    aare::load_state<aare::ClusterFinderState>(filename),
+                    aare::load_state<aare::ClusterFinderImplState>(filename),
                     thread_index);
                 return;
             }
