@@ -94,7 +94,7 @@ def test_cluster_finder_load_state_takes_another_dtype(tmp_path):
         str(tmp_path / "finder.aare"), dtype=np.float64, capacity=10
     )
 
-    assert isinstance(restored, _aare.ClusterFinder_Cluster3x3d)
+    assert isinstance(restored, _aare.ClusterFinderImpl_Cluster3x3d)
     np.testing.assert_array_equal(restored.pedestal, original.pedestal)
     np.testing.assert_array_equal(restored.noise, original.noise)
 
@@ -190,7 +190,7 @@ def test_cluster_finder_from_state_file_needs_the_cluster_size(tmp_path):
     _finder(cluster_size=(5, 5)).save_state(tmp_path / "finder.aare")
 
     with pytest.raises(RuntimeError, match="5x5 clusters.*3x3 clusters"):
-        _aare.ClusterFinder_Cluster3x3i.from_state_file(tmp_path / "finder.aare")
+        _aare.ClusterFinderImpl_Cluster3x3i.from_state_file(tmp_path / "finder.aare")
 
 
 def test_load_state_rejects_the_state_file_of_another_class(tmp_path):
@@ -200,7 +200,7 @@ def test_load_state_rejects_the_state_file_of_another_class(tmp_path):
         ClusterFinderImpl.load_state(tmp_path / "pedestal.aare")
 
     _finder().save_state(tmp_path / "finder.aare")
-    with pytest.raises(RuntimeError, match="holds the state of a ClusterFinder"):
+    with pytest.raises(RuntimeError, match="holds the state of a ClusterFinderImpl"):
         FastPedestal.load_state(tmp_path / "finder.aare")
 
 

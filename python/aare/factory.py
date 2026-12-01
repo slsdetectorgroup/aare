@@ -47,6 +47,7 @@ def _stored_state_fields(filename, type_name, *keys, within=()):
     """
     header = _aare.read_state_header(filename)
     stored_type = header.get("type")
+
     if stored_type != type_name:
         raise RuntimeError(
             f"State file {filename}: holds the state of a {stored_type}, "

@@ -112,7 +112,8 @@ void define_ClusterFinderMT(py::module &m, const std::string &typestr) {
             // goes to one thread or to all
             const auto header = py::module_::import("json").attr("loads")(
                 aare::read_state_header(filename));
-            if (header.attr("get")("type").equal(py::str("ClusterFinder"))) {
+            if (header.attr("get")("type").equal(
+                    py::str("ClusterFinderImpl"))) {
                 self.set_state(
                     aare::load_state<aare::ClusterFinderImplState>(filename),
                     thread_index);
@@ -121,7 +122,7 @@ void define_ClusterFinderMT(py::module &m, const std::string &typestr) {
             if (thread_index) {
                 throw std::runtime_error(
                     "thread_index can only be given with the state file of "
-                    "a ClusterFinder; the state file of a ClusterFinderMT "
+                    "a ClusterFinderImpl; the state file of a ClusterFinderMT "
                     "holds the state of every thread");
             }
             self.set_state(

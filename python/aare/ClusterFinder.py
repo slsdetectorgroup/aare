@@ -54,10 +54,10 @@ def ClusterFinderImpl(image_size, *, cluster_size=(3,3), n_sigma=5, dtype = np.i
     return cls(image_size, n_sigma=n_sigma, capacity=capacity, min_pedestal_samples=min_pedestal_samples)
 
 
-# Documented as aare.ClusterFinder.load_state, which autodoc looks up as this
+# Documented as aare.ClusterFinderImpl.load_state, which autodoc looks up as this
 # name in this module
 def load_state(filename, dtype=None, capacity=1024):
-    """Create a ClusterFinder from a state file written by ``save_state()``.
+    """Create a ClusterFinderImpl from a state file written by ``save_state()``.
 
     The new finder continues where the stored one stopped. To load into a
     finder that already exists, call ``load_state(filename)`` on it.
@@ -76,13 +76,13 @@ def load_state(filename, dtype=None, capacity=1024):
     Raises
     ------
     RuntimeError
-        If the file cannot be read, is not a state file of a ClusterFinder,
+        If the file cannot be read, is not a state file of a ClusterFinderImpl,
         or is truncated or damaged.
     ValueError
-        If there is no ClusterFinder with the stored cluster size and the
+        If there is no ClusterFinderImpl with the stored cluster size and the
         dtype, given or stored.
     """
-    cls = _get_stored_class("ClusterFinder", filename, dtype)
+    cls = _get_stored_class("ClusterFinderImpl", filename, dtype)
     return cls.from_state_file(filename, capacity=capacity)
 
 

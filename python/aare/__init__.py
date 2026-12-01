@@ -12,7 +12,7 @@ from ._aare import (
     Pedestal_d,
     Pedestal_f,
     Pedestal_i16,
-    ClusterFinder_Cluster3x3i,
+    ClusterFinderImpl_Cluster3x3i,
     VarClusterFinder,
     VarClusterHits,
 )

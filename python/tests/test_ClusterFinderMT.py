@@ -2,13 +2,13 @@
 
 import numpy as np
 import pytest
-from test_ClusterFinder import N_SAMPLES, SHAPE, _test_frames
+from test_ClusterFinderImpl import N_SAMPLES, SHAPE, _test_frames
 
 from aare import (
     ClusterVectorSink,
     ClusterFile,
     ClusterFileSink,
-    ClusterFinder,
+    ClusterFinderImpl,
     ClusterFinderMT,
     FastPedestal,
     read_state_header,
@@ -155,7 +155,7 @@ def test_cluster_finder_mt_load_state_rejects_another_number_of_threads(tmp_path
 
 
 def test_cluster_finder_mt_loads_the_state_file_of_a_cluster_finder(tmp_path):
-    single = ClusterFinder(SHAPE, n_sigma=6.5, min_pedestal_samples=N_SAMPLES)
+    single = ClusterFinderImpl(SHAPE, n_sigma=6.5, min_pedestal_samples=N_SAMPLES)
     for frame in _test_frames(N_SAMPLES, seed=4):
         single.push_pedestal_frame(frame)
     single.save_state(tmp_path / "single.aare")
@@ -231,7 +231,7 @@ def test_cluster_finder_mt_sets_and_returns_pedestals(tmp_path):
 
 
 def test_cluster_finder_returns_and_saves_its_pedestal(tmp_path):
-    finder = ClusterFinder(SHAPE, n_sigma=4.1, min_pedestal_samples=N_SAMPLES)
+    finder = ClusterFinderImpl(SHAPE, n_sigma=4.1, min_pedestal_samples=N_SAMPLES)
     for frame in _test_frames(N_SAMPLES):
         finder.push_pedestal_frame(frame)
 
@@ -245,7 +245,7 @@ def test_cluster_finder_returns_and_saves_its_pedestal(tmp_path):
     assert not np.array_equal(pedestal.mean(), finder.pedestal)
 
     finder.save_pedestal(tmp_path / "pedestal.aare")
-    other = ClusterFinder(SHAPE, n_sigma=4.1, min_pedestal_samples=N_SAMPLES)
+    other = ClusterFinderImpl(SHAPE, n_sigma=4.1, min_pedestal_samples=N_SAMPLES)
     other.load_pedestal(tmp_path / "pedestal.aare")
     np.testing.assert_array_equal(other.pedestal, finder.pedestal)
 
@@ -301,7 +301,7 @@ def _frame_numbers(cluster_vectors):
     return sorted(clusters.frame_number for clusters in cluster_vectors)
 
 
-def test_collector_can_be_started_again():
+def test_collector_can_be_started_again(capfd):
     finder = _finder_with_pedestal()
     collector = ClusterVectorSink(finder)
 

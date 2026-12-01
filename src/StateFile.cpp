@@ -183,7 +183,7 @@ template <> struct StateFormat<PedestalState> {
 };
 
 template <> struct StateFormat<ClusterFinderImplState> {
-    static constexpr std::string_view name = "ClusterFinder";
+    static constexpr std::string_view name = "ClusterFinderImpl";
     static constexpr uint64_t version = 1;
 
     template <typename Fields, typename State>
