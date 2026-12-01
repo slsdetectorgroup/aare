@@ -485,11 +485,11 @@ TEST_CASE("load_state only reads the type of state it is asked for",
     REQUIRE_THROWS_WITH(
         load_state<ClusterFinderImplState>(pedestal_file.path()),
         ContainsSubstring(
-            "holds the state of a FastPedestal, expected a ClusterFinder"));
+            "holds the state of a FastPedestal, expected a ClusterFinderImpl"));
     REQUIRE_THROWS_WITH(
         load_state<FastPedestalState>(finder_file.path()),
         ContainsSubstring(
-            "holds the state of a ClusterFinder, expected a FastPedestal"));
+            "holds the state of a ClusterFinderImpl, expected a FastPedestal"));
 }
 
 // The kinds of field that a FastPedestalState does not have: a double, an
