@@ -21,7 +21,7 @@ def _get_class(name, cluster_size, dtype):
 def _get_stored_class(name, filename, dtype, within=()):
     """
     Helper function to get the class for the state file of a ``name``: with
-    the cluster size and, unless given, the dtype of the ClusterFinder state
+    the cluster size and, unless given, the dtype of the ClusterFinderImpl state
     stored in it, which is ``within`` the state of the file.
     """
     size_x, size_y, stored_dtype = _stored_state_fields(
@@ -226,16 +226,24 @@ def ClusterFinderVectorSink(image_size, *, cluster_size = (3,3), dtype=np.int32,
     --------
     >>> import numpy as np
     >>> from aare import ClusterFinderVectorSink
-    >>> pedestal_frames = [np.full((400, 400), 1000, dtype=np.uint16)] * 1000
-    >>> frames = [np.full((400, 400), 1000, dtype=np.uint16)] * 10
+    >>> num_pd_frames, num_frames = 1000, 5
+    >>> pedestal_frames = np.full((num_pd_frames, 400, 400), 1000, dtype=np.uint16)
+    >>> frames = np.full((num_frames, 400, 400), 1000, dtype=np.uint16)
+    >>> frames[:, 100, 100] = 2000 # photon hit
     >>> with ClusterFinderVectorSink((400, 400), cluster_size=(3, 3)) as finder:
-    ...     for frame in pedestal_frames:
+    ...     for frame in pedestal_frames[:]:
     ...         finder.push_pedestal_frame(frame)
-    ...     for frame_number, frame in enumerate(frames):
+    ...     for frame_number, frame in enumerate(frames[:]):
     ...         finder.find_clusters(frame, frame_number)
     ...     clusters = finder.get_clusters()
-    >>> for cv in clusters:
+    >>> # the finder threads deliver frames in any order
+    >>> for cv in sorted(clusters, key=lambda cv: cv.frame_number):
     ...     print(cv.frame_number, cv.size)
+    0 1
+    1 1
+    2 1
+    3 1
+    4 1
     """
 
     cls = _get_class("ClusterFinderVectorSink", cluster_size, dtype)
@@ -287,8 +295,10 @@ def ClusterFinderFileSink(cluster_file : Path, image_size, *, cluster_size = (3,
     --------
     >>> import numpy as np
     >>> from aare import ClusterFinderFileSink, ClusterFile
-    >>> pedestal_frames = [np.full((400, 400), 1000, dtype=np.uint16)] * 1000
-    >>> frames = [np.full((400, 400), 1000, dtype=np.uint16)] * 10
+    >>> num_pd_frames, num_frames = 1000, 5
+    >>> pedestal_frames = np.full((num_pd_frames, 400, 400), 1000, dtype=np.uint16)
+    >>> frames = np.full((num_frames, 400, 400), 1000, dtype=np.uint16)
+    >>> frames[:, 100, 100] = 2000 # photon hit
     >>> with ClusterFinderFileSink("clusters.clust", (400, 400), cluster_size=(3, 3)) as finder:
     ...     for frame in pedestal_frames:
     ...         finder.push_pedestal_frame(frame)
@@ -296,8 +306,14 @@ def ClusterFinderFileSink(cluster_file : Path, image_size, *, cluster_size = (3,
     ...         finder.find_clusters(frame, frame_number)
     >>> # The file is complete once the with block is left
     >>> with ClusterFile("clusters.clust", cluster_size=(3, 3), dtype=np.int32) as cf:
-    ...     for clusters in cf.frames():
+    ...     # the finder threads write frames in any order
+    ...     for clusters in sorted(cf.frames(), key=lambda cv: cv.frame_number):
     ...         print(clusters.frame_number, clusters.size)
+    0 1
+    1 1
+    2 1
+    3 1
+    4 1
     """
 
     cls = _get_class("ClusterFinderFileSink", cluster_size, dtype)
