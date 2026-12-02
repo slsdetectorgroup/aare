@@ -68,9 +68,9 @@ class ClusterFinderMTWrapper
         return true;
     }
 
-    bool m_sink_is_empty() const { return this->m_sink.isEmpty(); }
+    bool m_sink_is_empty() const { return this->m_sink->isEmpty(); }
 
-    size_t m_sink_size() const { return this->m_sink.sizeGuess(); }
+    size_t m_sink_size() const { return this->m_sink->sizeGuess(); }
 };
 
 TEST_CASE("multithreaded cluster finder", "[.with-data]") {
@@ -198,10 +198,11 @@ TEST_CASE(
     using ClusterType = Cluster<int32_t, 3, 3>;
     using Finder = ClusterFinderMTWrapper<ClusterType, uint16_t, float>;
 
-    static_assert(std::is_invocable_v<
-                  decltype(&ClusterVectorSink<ClusterType>::collect),
-                  ClusterVectorSink<ClusterType>,
-                  ProducerConsumerQueue<ClusterVector<ClusterType>> *>);
+    static_assert(
+        std::is_invocable_v<decltype(&ClusterVectorSink<ClusterType>::collect),
+                            ClusterVectorSink<ClusterType>,
+                            std::shared_ptr<ProducerConsumerQueue<
+                                ClusterVector<ClusterType>>>>);
     static_assert(
         !std::is_invocable_v<
             decltype(&ClusterVectorSink<ClusterType>::collect),
@@ -220,19 +221,20 @@ TEST_CASE(
 
 TEST_CASE("cluster collector drains queued clusters when stopped") {
     using ClusterType = Cluster<int32_t, 3, 3>;
-    ProducerConsumerQueue<ClusterVector<ClusterType>> source(4);
+    auto source =
+        std::make_shared<ProducerConsumerQueue<ClusterVector<ClusterType>>>(4);
 
     for (uint64_t frame_number = 1; frame_number <= 3; ++frame_number) {
-        REQUIRE(source.write(ClusterVector<ClusterType>(4, frame_number)));
+        REQUIRE(source->write(ClusterVector<ClusterType>(4, frame_number)));
     }
 
     ClusterVectorSink<ClusterType> collector{};
-    collector.collect(&source);
+    collector.collect(source);
     collector.stop();
 
     auto clusters = collector.steal_clusters();
     REQUIRE(clusters.size() == 3);
-    CHECK(source.isEmpty());
+    CHECK(source->isEmpty());
     for (size_t i = 0; i < clusters.size(); ++i) {
         CHECK(clusters[i].frame_number() == static_cast<int32_t>(i + 1));
     }
@@ -240,16 +242,17 @@ TEST_CASE("cluster collector drains queued clusters when stopped") {
 
 TEST_CASE("clusters can be stolen from a running cluster collector") {
     using ClusterType = Cluster<int32_t, 3, 3>;
-    ProducerConsumerQueue<ClusterVector<ClusterType>> source(8);
+    auto source =
+        std::make_shared<ProducerConsumerQueue<ClusterVector<ClusterType>>>(8);
     ClusterVectorSink<ClusterType> collector{};
-    collector.collect(&source);
+    collector.collect(source);
 
     const auto write_frames = [&source](uint64_t first, uint64_t last) {
         for (uint64_t frame_number = first; frame_number <= last;
              ++frame_number) {
-            REQUIRE(source.write(ClusterVector<ClusterType>(4, frame_number)));
+            REQUIRE(source->write(ClusterVector<ClusterType>(4, frame_number)));
         }
-        while (!source.isEmpty()) {
+        while (!source->isEmpty()) {
             std::this_thread::yield();
         }
     };
@@ -711,23 +714,24 @@ TEST_CASE("multithreaded cluster finder processes every frame when its "
 
 TEST_CASE("cluster collector can be started again after a stop") {
     using ClusterType = Cluster<int32_t, 3, 3>;
-    ProducerConsumerQueue<ClusterVector<ClusterType>> source(8);
+    auto source =
+        std::make_shared<ProducerConsumerQueue<ClusterVector<ClusterType>>>(8);
     ClusterVectorSink<ClusterType> collector{};
-    collector.collect(&source);
+    collector.collect(source);
     collector.start(); // running: does nothing
 
-    REQUIRE(source.write(ClusterVector<ClusterType>(4, 1)));
+    REQUIRE(source->write(ClusterVector<ClusterType>(4, 1)));
     collector.stop();
     collector.stop(); // stopped: does nothing
-    CHECK(source.isEmpty());
+    CHECK(source->isEmpty());
 
     // Nothing is taken from the queue while stopped
-    REQUIRE(source.write(ClusterVector<ClusterType>(4, 2)));
+    REQUIRE(source->write(ClusterVector<ClusterType>(4, 2)));
     std::this_thread::sleep_for(std::chrono::milliseconds(5));
-    CHECK_FALSE(source.isEmpty());
+    CHECK_FALSE(source->isEmpty());
 
     collector.start();
-    REQUIRE(source.write(ClusterVector<ClusterType>(4, 3)));
+    REQUIRE(source->write(ClusterVector<ClusterType>(4, 3)));
     collector.stop();
 
     // Clusters from before the stop are kept
@@ -740,14 +744,15 @@ TEST_CASE("cluster collector can be started again after a stop") {
 
 TEST_CASE("cluster collector stops its thread when destroyed") {
     using ClusterType = Cluster<int32_t, 3, 3>;
-    ProducerConsumerQueue<ClusterVector<ClusterType>> source(8);
+    auto source =
+        std::make_shared<ProducerConsumerQueue<ClusterVector<ClusterType>>>(8);
     {
         ClusterVectorSink<ClusterType> collector{};
-        collector.collect(&source);
-        REQUIRE(source.write(ClusterVector<ClusterType>(4, 1)));
+        collector.collect(source);
+        REQUIRE(source->write(ClusterVector<ClusterType>(4, 1)));
     }
     // The destructor waits for the queue to be empty, as stop() does
-    CHECK(source.isEmpty());
+    CHECK(source->isEmpty());
 
     static_assert(
         !std::is_copy_constructible_v<ClusterVectorSink<ClusterType>>);

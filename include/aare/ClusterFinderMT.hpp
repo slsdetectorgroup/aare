@@ -115,7 +115,9 @@ class ClusterFinderMT {
     std::vector<std::unique_ptr<OutputQueue>> m_output_queues;
     std::vector<std::unique_ptr<FramePool>> m_frame_pools;
 
-    OutputQueue m_sink{1000}; // All clusters go into this queue
+    // All clusters go into this queue. Shared so that a consumer can keep it
+    // alive independently of the cluster finder.
+    std::shared_ptr<OutputQueue> m_sink{std::make_shared<OutputQueue>(1000)};
 
     std::vector<std::unique_ptr<Finder>> m_cluster_finders;
     std::vector<std::thread> m_threads;
@@ -204,7 +206,7 @@ class ClusterFinderMT {
             bool moved_any = false;
             for (auto &queue : m_output_queues) {
                 if (auto *front = queue->frontPtr(); front != nullptr) {
-                    while (!m_sink.write(std::move(*front))) {
+                    while (!m_sink->write(std::move(*front))) {
                         if (m_discard_requested) {
                             return;
                         }
@@ -473,9 +475,7 @@ class ClusterFinderMT {
      * @warning You need to empty this queue otherwise the cluster finder will
      * wait forever
      */
-    ProducerConsumerQueue<ClusterVector<ClusterType>> *sink() {
-        return &m_sink;
-    }
+    std::shared_ptr<OutputQueue> sink() { return m_sink; }
 
     /**
      * @brief Start all processing threads. Does nothing if they are running.
@@ -524,7 +524,7 @@ class ClusterFinderMT {
                 std::this_thread::sleep_for(m_default_wait);
             }
         }
-        while (!m_sink.isEmpty()) {
+        while (!m_sink->isEmpty()) {
             std::this_thread::sleep_for(m_default_wait);
         }
     }

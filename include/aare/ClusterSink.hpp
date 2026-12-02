@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 #include <atomic>
+#include <memory>
 #include <stdexcept>
 #include <thread>
 #include <type_traits>
@@ -53,7 +54,7 @@ class ClusterSink {
      * @brief Start the consumer thread reading from source.
      * Logs a message and does nothing if the sink is already collecting.
      */
-    void collect(SourceQueue *source) {
+    void collect(std::shared_ptr<SourceQueue> source) {
         if (source == nullptr) {
             throw std::invalid_argument("ClusterSink: source queue is null");
         }
@@ -61,7 +62,7 @@ class ClusterSink {
             LOG(logWARNING) << "ClusterSink is already collecting";
             return;
         }
-        m_source = source;
+        m_source = std::move(source);
         m_stop_requested.store(false, std::memory_order_release);
         // Set before spawning so that steal_clusters() called right after
         // collect() cannot observe a stopped sink.
@@ -104,7 +105,7 @@ class ClusterSink {
     }
 
   private:
-    SourceQueue *m_source{nullptr};
+    std::shared_ptr<SourceQueue> m_source;
 
     Derived &derived() { return static_cast<Derived &>(*this); }
 
