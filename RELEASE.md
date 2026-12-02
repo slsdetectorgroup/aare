@@ -4,6 +4,16 @@
 
 ### New Features:
 
+- Added ``Histogram<Ndim, T>`` (``aare/hist/Histogram.hpp``) and
+  ``UniformAxis<T>`` (``aare/hist/UniformAxis.hpp``), a histogram with a
+  fixed number of dimensions that counts entries. Each axis has evenly
+  spaced bins over ``[min, max)``, and entries outside the axes are counted
+  in ``n_outside()`` instead of stored. Histograms with equal axes are added
+  with ``+=``. In Python, ``aare.Histogram(*axes)`` creates one for one to
+  three ``aare.UniformAxis`` with ``float64`` counts; ``fill()`` takes one
+  array for each dimension. The state (``HistogramState``) can be saved and
+  loaded with ``save_state()`` and ``load_state()``, in Python also with
+  ``Histogram.load_state(fname)`` for a new histogram.
 - ``VarClusterFinder`` can exclude pixels with a mask (``set_mask`` and
   ``clear_mask`` in C++, the ``mask`` property in Python, ``None`` to
   remove it): a masked pixel never seeds a cluster and is never added to
@@ -176,6 +186,17 @@
 
 ### Bugfixes:
 
+- ``PixelHistogram`` and ``PedestalTrackingPixelHistogram`` drop a NaN value
+  instead of converting it to a bin, which was undefined behaviour and
+  could count it in the first bin.
+- ``PixelHistogram`` and ``PedestalTrackingPixelHistogram`` reject an
+  ``xmin`` or ``xmax`` that is not finite, and a range too wide for
+  ``xmax - xmin`` to be finite, with ``ValueError``
+  (``std::invalid_argument`` in C++).
+- The last value of ``bin_edges()`` of ``PixelHistogram`` and
+  ``PedestalTrackingPixelHistogram`` is now exactly ``xmax``, and the edges
+  stay finite for a very wide range. The other edges can differ from before
+  in the last digit.
 - Fixed ``ClusterFinderMT`` occasionally dropping a frame, and with it one
   of the frame buffers of that thread, when the queue of the thread was
   full: ``find_clusters()`` and ``push_pedestal_frame()`` now wait for room

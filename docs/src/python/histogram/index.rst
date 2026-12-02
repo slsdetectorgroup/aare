@@ -5,5 +5,6 @@ Histogram
    :caption: Histogram
    :maxdepth: 1
 
+   pyHistogram
    pyPixelHistogram
    pyPedestalTrackingPixelHistogram
