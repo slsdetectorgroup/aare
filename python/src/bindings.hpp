@@ -45,6 +45,8 @@ void define_testing_bindings(py::module &m);
 // bind_ClusterConverter.cpp
 void define_cluster_converter_bindings(py::module &m);
 
+// bind_Histogram.cpp
+void define_histogram_bindings(py::module &m);
 // bind_PixelHistogram.cpp
 void define_pixel_histogram_bindings(py::module &m);
 // bind_PedestalTrackingPixelHistogram.cpp

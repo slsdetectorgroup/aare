@@ -51,7 +51,7 @@ set(_aare_py_io
 set(_aare_py_core
     src/bind_Defs.cpp src/bind_ClusterConverter.cpp src/bind_GapPixels.cpp
     src/bind_PixelMap.cpp src/bind_testing.cpp)
-set(_aare_py_hist src/bind_PixelHistogram.cpp
+set(_aare_py_hist src/bind_Histogram.cpp src/bind_PixelHistogram.cpp
                   src/bind_PedestalTrackingPixelHistogram.cpp)
 set(_aare_py_pedestal src/bind_Pedestal.cpp src/bind_FastPedestal.cpp
                       src/bind_StateFile.cpp src/bind_calibration.cpp)
@@ -127,6 +127,7 @@ set(PYTHON_FILES
     aare/ClusterVector.py
     aare/Cluster.py
     aare/FastPedestal.py
+    aare/Histogram.py
     aare/Pedestal.py
     aare/calibration.py
     aare/factory.py

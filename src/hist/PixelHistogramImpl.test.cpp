@@ -5,6 +5,8 @@
 #include "aare/NDArray.hpp"
 #include "aare/hist/PixelHistogramImpl.hpp"
 
+#include <limits>
+
 TEST_CASE("PixelHistogramImpl construct a small histogram and fill with a few "
           "values") {
     int rows = 3;
@@ -125,6 +127,7 @@ TEST_CASE("Check that values outside the range do not affect the histogram") {
     hist.fill(0, 0, -0.1); // below range
     hist.fill(0, 0, 1.0);  // at upper edge (should be out of range)
     hist.fill(0, 0, 1.1);  // above range
+    hist.fill(0, 0, std::numeric_limits<double>::quiet_NaN());
 
     auto v = hist.view();
     auto total = std::accumulate(v.begin(), v.end(), 0);
@@ -149,4 +152,12 @@ TEST_CASE("Check that row and column bounds are checked") {
     auto v = hist.view();
     auto total = std::accumulate(v.begin(), v.end(), 0);
     REQUIRE(total == 0);
+}
+
+TEST_CASE("PixelHistogramImpl rejects a shape that is not positive") {
+    using Hist = aare::PixelHistogramImpl<double, uint32_t>;
+    REQUIRE_THROWS_AS(Hist(-1, 4, 10, 0.0, 1.0), std::invalid_argument);
+    REQUIRE_THROWS_AS(Hist(4, 0, 10, 0.0, 1.0), std::invalid_argument);
+    REQUIRE_THROWS_AS(Hist(4, 4, 0, 0.0, 1.0), std::invalid_argument);
+    REQUIRE_THROWS_AS(Hist(4, 4, 10, 1.0, 1.0), std::invalid_argument);
 }

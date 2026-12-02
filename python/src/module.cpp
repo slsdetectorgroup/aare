@@ -19,6 +19,7 @@ PYBIND11_MODULE(_aare, m) {
     define_raw_master_file_bindings(m);
     define_var_cluster_finder_bindings(m);
     define_pixel_map_bindings(m);
+    define_histogram_bindings(m);
     define_pixel_histogram_bindings(m);
     define_pedestal_tracking_pixel_histogram_bindings(m);
     bind_pedestals(m);
