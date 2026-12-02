@@ -9,6 +9,7 @@
 #include "aare/Interpolator.hpp"
 #include "aare/Pedestal.hpp"
 #include "aare/VarClusterFinder.hpp"
+#include "aare/hist/Histogram.hpp"
 #include "aare/hist/PedestalTrackingPixelHistogram.hpp"
 #include "aare/hist/PixelHistogramImpl.hpp"
 
@@ -223,6 +224,33 @@ struct StateFormat<PixelHistogramState<StorageType>> {
     }
 };
 
+template <> struct StateFormat<UniformAxisState> {
+    static constexpr std::string_view name = "UniformAxis";
+    static constexpr uint64_t version = 1;
+
+    template <typename Fields, typename State>
+    static void fields(Fields &field, State &state) {
+        field("min", state.min);
+        field("max", state.max);
+    }
+};
+
+// One type in the file for every number of dimensions: the shape of
+// "values" and the number of axes tell them apart. The shape also gives the
+// number of bins of each axis
+template <ssize_t Ndim> struct StateFormat<HistogramState<Ndim>> {
+    static constexpr std::string_view name = "Histogram";
+    static constexpr uint64_t version = 1;
+
+    template <typename Fields, typename State>
+    static void fields(Fields &field, State &state) {
+        field("dtype", state.dtype);
+        field("axes", state.axes);
+        field("n_outside", state.n_outside);
+        field("values", state.values);
+    }
+};
+
 template <> struct StateFormat<PedestalTrackingPixelHistogramState> {
     static constexpr std::string_view name = "PedestalTrackingPixelHistogram";
     static constexpr uint64_t version = 1;
@@ -296,6 +324,9 @@ AARE_STATE_FILE_OF(ClusterFinderState)
 AARE_STATE_FILE_OF(ClusterFinderMTState)
 AARE_STATE_FILE_OF(VarClusterFinderState)
 AARE_STATE_FILE_OF(InterpolatorState)
+AARE_STATE_FILE_OF(HistogramState<1>)
+AARE_STATE_FILE_OF(HistogramState<2>)
+AARE_STATE_FILE_OF(HistogramState<3>)
 AARE_STATE_FILE_OF(PedestalTrackingPixelHistogramState)
 AARE_STATE_FILE_OF(PixelHistogramState<uint8_t>)
 AARE_STATE_FILE_OF(PixelHistogramState<uint16_t>)

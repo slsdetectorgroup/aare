@@ -166,6 +166,10 @@ lives in `python/aare/transform.py` on top of C++ generators.
   `algorithm.hpp` holds small 1-D search helpers.
 - `hist/PixelHistogram` and `PedestalTrackingPixelHistogram` build per-pixel
   histograms across a frame series, multithreaded by row bands.
+- `hist/UniformAxis` is the one definition of evenly spaced bins
+  (`floor((x - min) * n_bins / (max - min))`, no comparison with the edges).
+  `Histogram` and `PixelHistogramImpl` both use it;
+  keep bin lookups there so the histograms agree.
 
 ### State files
 
@@ -177,7 +181,8 @@ format.
   back (`state()`, `set_state()` and a constructor; `FastPedestalState`,
   `PedestalState`, `ClusterFinderState`, `ClusterFinderMTState`,
   `VarClusterFinderState`, `PixelHistogramState<StorageType>`,
-  `PedestalTrackingPixelHistogramState`, `InterpolatorState`). It lives in the header of
+  `PedestalTrackingPixelHistogramState`, `InterpolatorState`,
+  `HistogramState<Ndim>` with one `UniformAxisState` per dimension). It lives in the header of
   its class, holds no redundant fields and knows nothing about files. It
   stores its numbers as double and records the types it came from in dtype
   fields that `set_state()` ignores, so an object with other value types can

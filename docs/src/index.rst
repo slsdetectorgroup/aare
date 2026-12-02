@@ -61,6 +61,7 @@ AARE
     ClusterFinderMT
     ClusterFile
     ClusterVector
+    Histogram
     Interpolation
     JungfrauDataFile
     Pedestal

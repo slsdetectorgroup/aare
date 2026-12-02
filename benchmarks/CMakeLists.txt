@@ -34,7 +34,8 @@ target_sources(
           clusterfile_benchmark.cpp
           DataSetAggregation_benchmark.cpp
           rawfile_benchmark.cpp
-          varclusterfinder_benchmark.cpp)
+          varclusterfinder_benchmark.cpp
+          histogram_benchmark.cpp)
 
 # Link Google Benchmark and other necessary libraries
 target_link_libraries(benchmarks PRIVATE benchmark::benchmark aare_core
