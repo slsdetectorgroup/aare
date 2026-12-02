@@ -11,6 +11,7 @@
   ``ClusterFinderVectorSink`` uses ``ClusterVectorSink`` as sink type. It has two special member functions ``steal_clusters`` and ``get_clusters``. ``steal_clusters`` moves the currently accumulated clusters. ``get_clusters`` first synchronizes with the finder and then returns the accumulated clusters. 
  ``ClusterFinderFileSink`` uses the ``ClusterFileSink`` as sink and directly writes the clusters to memory. 
   Both derived classes start on construction, ``stop()`` or leaving a ``with`` from python stops them. 
+  - ``ClusterFinderMT::sink`` method returns a shared_ptr to the sink 
 - Added ``Histogram<Ndim, T>`` (``aare/hist/Histogram.hpp``) and
   ``UniformAxis<T>`` (``aare/hist/UniformAxis.hpp``), a histogram with a
   fixed number of dimensions that counts entries. Each axis has evenly

@@ -9,6 +9,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <cstdint>
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <system_error>
 #include <type_traits>
@@ -76,28 +77,28 @@ void check_file(const std::filesystem::path &path, int32_t first,
 
 TEST_CASE("cluster file sink writes the clusters queued before it started") {
     TemporarySinkFile file;
-    SinkQueue source(8);
+    std::shared_ptr<SinkQueue> source = std::make_shared<SinkQueue>(8);
     for (int32_t i = 0; i < 5; ++i) {
-        REQUIRE(source.write(make_frame(1 + i, static_cast<size_t>(i % 3))));
+        REQUIRE(source->write(make_frame(1 + i, static_cast<size_t>(i % 3))));
     }
 
     ClusterFileSink<SinkCluster> sink(file.path());
-    sink.collect(&source);
+    sink.collect(source);
     sink.stop();
 
-    CHECK(source.isEmpty());
+    CHECK(source->isEmpty());
     check_file(file.path(), 1, 5);
 }
 
 TEST_CASE("cluster file sink writes the clusters queued while it runs") {
     TemporarySinkFile file;
-    SinkQueue source(8);
+    std::shared_ptr<SinkQueue> source = std::make_shared<SinkQueue>(8);
     ClusterFileSink<SinkCluster> sink(file.path());
-    sink.collect(&source);
+    sink.collect(source);
 
     for (int32_t i = 0; i < 40; ++i) {
         auto frame = make_frame(1 + i, static_cast<size_t>(i % 3));
-        while (!source.write(std::move(frame))) {
+        while (!source->write(std::move(frame))) {
             std::this_thread::yield();
         }
     }
@@ -109,16 +110,16 @@ TEST_CASE("cluster file sink writes the clusters queued while it runs") {
 
 TEST_CASE("cluster file sink stops and closes the file when destroyed") {
     TemporarySinkFile file;
-    SinkQueue source(8);
+    std::shared_ptr<SinkQueue> source = std::make_shared<SinkQueue>(8);
     {
         ClusterFileSink<SinkCluster> sink(file.path());
-        sink.collect(&source);
+        sink.collect(source);
         for (int32_t i = 0; i < 5; ++i) {
             REQUIRE(
-                source.write(make_frame(1 + i, static_cast<size_t>(i % 3))));
+                source->write(make_frame(1 + i, static_cast<size_t>(i % 3))));
         }
     }
-    CHECK(source.isEmpty());
+    CHECK(source->isEmpty());
     check_file(file.path(), 1, 5);
 
     static_assert(!std::is_copy_constructible_v<ClusterFileSink<SinkCluster>>);
