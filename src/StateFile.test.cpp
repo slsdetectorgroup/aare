@@ -9,6 +9,7 @@
 #include "aare/Interpolator.hpp"
 #include "aare/Pedestal.hpp"
 #include "aare/VarClusterFinder.hpp"
+#include "aare/hist/Histogram.hpp"
 #include "aare/hist/PedestalTrackingPixelHistogram.hpp"
 #include "aare/hist/PixelHistogramImpl.hpp"
 #include "temporary_path.hpp"
@@ -896,4 +897,41 @@ TEST_CASE("state file returns an InterpolatorState bit for bit",
     REQUIRE(same_bins(loaded));
     REQUIRE((loaded.ietax == state.ietax));
     REQUIRE((loaded.ietay == state.ietay));
+}
+
+TEST_CASE("state file returns a HistogramState bit for bit", "[state-file]") {
+    TemporaryStateFile file;
+    Histogram<2, uint32_t> hist(UniformAxis(3, 0.1, 0.7),
+                                UniformAxis(2, 0.0, 1e300));
+    hist.fill(0.2, 0.5);
+    hist.fill(0.6, 7e299);
+    hist.fill(0.6, 7e299);
+    hist.fill(0.9, 7e299);
+    const auto state = hist.state();
+
+    save_state(state, file.path());
+    const auto header = nlohmann::json::parse(read_state_header(file.path()));
+    REQUIRE(header.at("type") == "Histogram");
+    REQUIRE(header.at("state").at("axes").size() == 2);
+    REQUIRE(header.at("state").at("n_outside") == 1);
+    REQUIRE(header.at("state").at("values").at("shape") ==
+            nlohmann::json{3, 2});
+
+    const auto loaded = load_state<HistogramState<2>>(file.path());
+    REQUIRE(loaded.dtype == Dtype(typeid(uint32_t)));
+    REQUIRE(loaded.axes.size() == 2);
+    REQUIRE(loaded.axes[0].min == 0.1);
+    REQUIRE(loaded.axes[0].max == 0.7);
+    REQUIRE(loaded.axes[1].min == 0.0);
+    REQUIRE(loaded.axes[1].max == 1e300);
+    REQUIRE(loaded.n_outside == 1);
+    REQUIRE((loaded.values == state.values));
+
+    const Histogram<2> restored(loaded);
+    REQUIRE(restored.axis(0) == hist.axis(0));
+    REQUIRE(restored.values()(2, 1) == 2.0);
+
+    // The number of dimensions belongs to the type that is loaded
+    REQUIRE_THROWS_WITH(load_state<HistogramState<3>>(file.path()),
+                        ContainsSubstring("has 2 dimensions, expected 3"));
 }

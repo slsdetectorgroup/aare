@@ -4,9 +4,9 @@ State files
 A state file stores everything an object has accumulated, so that it can be
 restored later, possibly in another process, and continue exactly where it
 stopped. ``FastPedestal``, ``Pedestal``, ``ClusterFinder``,
-``ClusterFinderMT``, ``VarClusterFinder``, ``PixelHistogram``,
-``PedestalTrackingPixelHistogram`` and ``Interpolator`` have a state that
-can be stored this way.
+``ClusterFinderMT``, ``VarClusterFinder``, ``Histogram``,
+``PixelHistogram``, ``PedestalTrackingPixelHistogram`` and ``Interpolator``
+have a state that can be stored this way.
 
 .. code-block:: c++
 
@@ -208,6 +208,32 @@ that storage type:
        "xmin": 0.0,
        "xmax": 100.0,
        "values": {"dtype": "<u2", "shape": [400, 400, 200], "offset": 0}
+     }
+   }
+
+The state of a ``Histogram`` holds one entry in ``axes`` for each dimension,
+with ``min`` and ``max`` of that axis, the number of entries that were
+outside the axes, and the counts. The shape of the counts gives the number
+of bins of each axis. The counts are always ``"<f8"``, with one dimension
+for each axis; ``dtype`` records the type of the counts in the histogram
+that wrote the file and is not needed to load it. A file loads into a
+histogram with the same number of dimensions:
+
+.. code-block:: json
+
+   {
+     "format_version": 1,
+     "aare_version": "2026.9.30",
+     "type": "Histogram",
+     "state": {
+       "version": 1,
+       "dtype": "<f8",
+       "axes": [
+         {"version": 1, "min": 0.0, "max": 1.0},
+         {"version": 1, "min": 0.0, "max": 8000.0}
+       ],
+       "n_outside": 17,
+       "values": {"dtype": "<f8", "shape": [100, 40], "offset": 0}
      }
    }
 
