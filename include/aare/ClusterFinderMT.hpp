@@ -11,7 +11,7 @@
 
 #include "aare/Backoff.hpp"
 #include "aare/CircularFifo.hpp"
-#include "aare/ClusterFinder.hpp"
+#include "aare/ClusterFinderImpl.hpp"
 #include "aare/FastPedestal.hpp"
 #include "aare/NDArray.hpp"
 #include "aare/ProducerConsumerQueue.hpp"
@@ -68,7 +68,7 @@ class FramePool {
  * ClusterFinderMT::set_state() and the ClusterFinderMT constructor. Each
  * thread has its own cluster finder, and their pedestals drift apart while
  * clusters are found, because every thread updates its pedestal from the
- * frames it is given. The state therefore holds one ClusterFinderState per
+ * frames it is given. The state therefore holds one ClusterFinderImplState per
  * thread, and which thread takes the next frame, so that a finder given the
  * state hands every further frame to the thread that would have had it.
  *
@@ -77,15 +77,15 @@ class FramePool {
  */
 struct ClusterFinderMTState {
     /// State of the cluster finder of each thread, in thread order
-    std::vector<ClusterFinderState> finders;
+    std::vector<ClusterFinderImplState> finders;
     /// Index of the thread that takes the next frame given to
     /// find_clusters()
     uint64_t next_thread{};
 };
 
 /**
- * @brief ClusterFinderMT is a multi-threaded version of ClusterFinder. It uses
- * a producer-consumer queue to distribute the frames to the threads. The
+ * @brief ClusterFinderMT is a multi-threaded version of ClusterFinderImpl. It
+ * uses a producer-consumer queue to distribute the frames to the threads. The
  * clusters are collected in a single output queue.
  *
  * All member functions except sink() are for one thread, the one that gives
@@ -108,7 +108,7 @@ class ClusterFinderMT {
     using CT = typename ClusterType::value_type;
     size_t m_current_thread{0};
     size_t m_n_threads{0};
-    using Finder = ClusterFinder<ClusterType, FRAME_TYPE, PEDESTAL_TYPE>;
+    using Finder = ClusterFinderImpl<ClusterType, FRAME_TYPE, PEDESTAL_TYPE>;
     using InputQueue = CircularFifo<FrameRef>;
     using OutputQueue = ProducerConsumerQueue<ClusterVector<ClusterType>>;
     std::vector<std::unique_ptr<InputQueue>> m_input_queues;
@@ -405,7 +405,7 @@ class ClusterFinderMT {
      * @throws std::runtime_error if the index is out of range or the state
      * is not valid. The finder is then left unchanged.
      */
-    void set_state(const ClusterFinderState &state,
+    void set_state(const ClusterFinderImplState &state,
                    std::optional<size_t> thread_index = std::nullopt) {
         if (thread_index) {
             idle_finder(*thread_index).set_state(state);

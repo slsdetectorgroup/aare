@@ -12,7 +12,7 @@ from ._aare import (
     Pedestal_d,
     Pedestal_f,
     Pedestal_i16,
-    ClusterFinder_Cluster3x3i,
+    ClusterFinderImpl_Cluster3x3i,
     VarClusterFinder,
     VarClusterHits,
 )
@@ -31,13 +31,13 @@ from ._aare import corner
 
 from ._aare import UDPPortPosition
 
-# from ._aare import ClusterFinderMT, ClusterCollector, ClusterFileSink, ClusterVector_i
+# from ._aare import ClusterFinderMT, ClusterVectorSink, ClusterFileSink, ClusterVector_i
 
 from ._version import __version__
 from .FastPedestal import FastPedestal
 from ._aare import read_state_header
 from .Pedestal import Pedestal
-from .ClusterFinder import ClusterFinder, ClusterCollector, ClusterFinderMT, ClusterFileSink, ClusterFile
+from .ClusterFinder import ClusterFinderImpl, ClusterVectorSink, ClusterFinderMT, ClusterFileSink, ClusterFinderVectorSink, ClusterFinderFileSink, ClusterFile
 from .ClusterVector import ClusterVector
 from .Cluster import Cluster
 

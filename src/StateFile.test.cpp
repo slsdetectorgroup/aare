@@ -101,8 +101,8 @@ bool same_state(const FastPedestalState &a, const FastPedestalState &b) {
 }
 
 // A finder state around make_test_state(), with the same kind of values
-ClusterFinderState make_test_finder_state() {
-    ClusterFinderState state;
+ClusterFinderImplState make_test_finder_state() {
+    ClusterFinderImplState state;
     state.cluster_dtype = Dtype::INT32;
     state.cluster_size_x = 3;
     state.cluster_size_y = 5;
@@ -116,7 +116,8 @@ ClusterFinderState make_test_finder_state() {
     return state;
 }
 
-bool same_state(const ClusterFinderState &a, const ClusterFinderState &b) {
+bool same_state(const ClusterFinderImplState &a,
+                const ClusterFinderImplState &b) {
     return a.cluster_dtype == b.cluster_dtype &&
            a.cluster_size_x == b.cluster_size_x &&
            a.cluster_size_y == b.cluster_size_y &&
@@ -435,13 +436,13 @@ TEST_CASE("load_state rejects headers that do not describe the state",
     }
 }
 
-TEST_CASE("state file returns a ClusterFinderState bit for bit",
+TEST_CASE("state file returns a ClusterFinderImplState bit for bit",
           "[state-file]") {
     TemporaryStateFile file;
     const auto state = make_test_finder_state();
     save_state(state, file.path());
 
-    const auto loaded = load_state<ClusterFinderState>(file.path());
+    const auto loaded = load_state<ClusterFinderImplState>(file.path());
     REQUIRE(loaded.cluster_dtype == Dtype::INT32);
     REQUIRE(loaded.cluster_size_x == 3);
     REQUIRE(loaded.cluster_size_y == 5);
@@ -483,13 +484,13 @@ TEST_CASE("load_state only reads the type of state it is asked for",
     save_state(make_test_finder_state(), finder_file.path());
 
     REQUIRE_THROWS_WITH(
-        load_state<ClusterFinderState>(pedestal_file.path()),
+        load_state<ClusterFinderImplState>(pedestal_file.path()),
         ContainsSubstring(
-            "holds the state of a FastPedestal, expected a ClusterFinder"));
+            "holds the state of a FastPedestal, expected a ClusterFinderImpl"));
     REQUIRE_THROWS_WITH(
         load_state<FastPedestalState>(finder_file.path()),
         ContainsSubstring(
-            "holds the state of a ClusterFinder, expected a FastPedestal"));
+            "holds the state of a ClusterFinderImpl, expected a FastPedestal"));
 }
 
 // The kinds of field that a FastPedestalState does not have: a double, an
@@ -525,7 +526,7 @@ TEST_CASE("load_state checks the fields of a state inside a state",
         TemporaryStateFile file;
         save_state(make_test_finder_state(), file.path());
         modify_header(file.path(), test.modify);
-        REQUIRE_THROWS_WITH(load_state<ClusterFinderState>(file.path()),
+        REQUIRE_THROWS_WITH(load_state<ClusterFinderImplState>(file.path()),
                             ContainsSubstring(test.expected_message));
     }
 }

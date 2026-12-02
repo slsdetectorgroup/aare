@@ -24,7 +24,7 @@ Each thread of a ``ClusterFinderMT`` has its own cluster finder. Pedestal
 frames go to every thread, but each data frame goes to one thread, which
 updates its pedestal from it, so the pedestals of the threads drift apart
 while clusters are found. ``state()`` therefore returns a
-``ClusterFinderMTState`` with one ``ClusterFinderState`` per thread, see
+``ClusterFinderMTState`` with one ``ClusterFinderImplState`` per thread, see
 :doc:`ClusterFinder`, and the thread that takes the next frame. A finder
 constructed from that state, or given it with ``set_state()``, continues as
 the original would: every thread with its own pedestal and threshold, and
@@ -47,7 +47,7 @@ Clusters that have not been taken from the sink are not part of the state.
 ``set_state()`` with a ``ClusterFinderMTState`` needs a state for the number
 of threads of the finder and leaves the finder unchanged if any part of the
 state does not fit. To start all threads from one state, for example that of
-a single-threaded ``ClusterFinder``, pass a ``ClusterFinderState``; with a
+a single-threaded ``ClusterFinder``, pass a ``ClusterFinderImplState``; with a
 thread index it goes to that thread only.
 
 Pedestals

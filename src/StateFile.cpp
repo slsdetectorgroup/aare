@@ -183,8 +183,8 @@ template <> struct StateFormat<PedestalState> {
     }
 };
 
-template <> struct StateFormat<ClusterFinderState> {
-    static constexpr std::string_view name = "ClusterFinder";
+template <> struct StateFormat<ClusterFinderImplState> {
+    static constexpr std::string_view name = "ClusterFinderImpl";
     static constexpr uint64_t version = 1;
 
     template <typename Fields, typename State>
@@ -320,7 +320,7 @@ template <typename State> State load_state(const std::filesystem::path &fname) {
     template State load_state<State>(const std::filesystem::path &);
 AARE_STATE_FILE_OF(FastPedestalState)
 AARE_STATE_FILE_OF(PedestalState)
-AARE_STATE_FILE_OF(ClusterFinderState)
+AARE_STATE_FILE_OF(ClusterFinderImplState)
 AARE_STATE_FILE_OF(ClusterFinderMTState)
 AARE_STATE_FILE_OF(VarClusterFinderState)
 AARE_STATE_FILE_OF(InterpolatorState)

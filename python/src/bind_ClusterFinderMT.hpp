@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
-#include "aare/ClusterCollector.hpp"
-#include "aare/ClusterFileSink.hpp"
-#include "aare/ClusterFinder.hpp"
+#include "aare/ClusterFinderImpl.hpp"
 #include "aare/ClusterFinderMT.hpp"
 #include "aare/ClusterVector.hpp"
 #include "aare/NDView.hpp"
@@ -114,16 +112,17 @@ void define_ClusterFinderMT(py::module &m, const std::string &typestr) {
             // goes to one thread or to all
             const auto header = py::module_::import("json").attr("loads")(
                 aare::read_state_header(filename));
-            if (header.attr("get")("type").equal(py::str("ClusterFinder"))) {
+            if (header.attr("get")("type").equal(
+                    py::str("ClusterFinderImpl"))) {
                 self.set_state(
-                    aare::load_state<aare::ClusterFinderState>(filename),
+                    aare::load_state<aare::ClusterFinderImplState>(filename),
                     thread_index);
                 return;
             }
             if (thread_index) {
                 throw std::runtime_error(
                     "thread_index can only be given with the state file of "
-                    "a ClusterFinder; the state file of a ClusterFinderMT "
+                    "a ClusterFinderImpl; the state file of a ClusterFinderMT "
                     "holds the state of every thread");
             }
             self.set_state(

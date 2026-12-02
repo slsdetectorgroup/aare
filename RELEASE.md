@@ -4,6 +4,13 @@
 
 ### New Features:
 
+- New "virtual" (not constructable as a standalone class) CRTP base class ``ClusterSink`` for easier implementation of custom cluster sink types. (Note: The base type is not registered in python)
+- New class ``ClusterFinder`` templated on the ClusterSink type, which bundles a ``ClusterFinderMT``
+  with the templated sink. It automatically handles collection to sink, synchronization with sink and destructions. 
+- Special derived classes ``ClusterFinderVectorSink`` and ``ClusterFinderFileSink`` that inherit from ``ClusterFinder``. 
+  ``ClusterFinderVectorSink`` uses ``ClusterVectorSink`` as sink type. It has two special member functions ``steal_clusters`` and ``get_clusters``. ``steal_clusters`` moves the currently accumulated clusters. ``get_clusters`` first synchronizes with the finder and then returns the accumulated clusters. 
+ ``ClusterFinderFileSink`` uses the ``ClusterFileSink`` as sink and directly writes the clusters to memory. 
+  Both derived classes start on construction, ``stop()`` or leaving a ``with`` from python stops them. 
 - Added ``Histogram<Ndim, T>`` (``aare/hist/Histogram.hpp``) and
   ``UniformAxis<T>`` (``aare/hist/UniformAxis.hpp``), a histogram with a
   fixed number of dimensions that counts entries. Each axis has evenly
@@ -60,11 +67,11 @@
   is documented and can be read with NumPy only. A pedestal taken once from a
   dark run can be stored and reused for other files or in other processes.
 - ``ClusterFinder`` can be stored and restored the same way. In C++
-  ``state()`` returns a ``ClusterFinderState`` (the pedestal state,
+  ``state()`` returns a ``ClusterFinderImplState`` (the pedestal state,
   ``n_sigma``, the threshold as last computed, and the cluster size and
   cluster dtype of the finder it came from), ``set_state()`` or the new
   constructor restore it, and ``save_state()`` and
-  ``load_state<ClusterFinderState>()`` keep it in a state file. In Python:
+  ``load_state<ClusterFinderImplState>()`` keep it in a state file. In Python:
   ``finder.save_state(fname)``, ``ClusterFinder.load_state(fname,
   dtype=None, capacity=1024)`` for a new finder with the stored cluster size
   and, unless one is given, the stored dtype, and ``finder.load_state(fname)``
@@ -132,7 +139,11 @@
 
 ### API Changes:
 
-- ``ClusterCollector.steal_clusters()`` can be called while the collector
+- ``ClusterCollector`` is renamed to ``ClusterVectorSink``. 
+- Both ``ClusterVectorSink`` and ``ClusterFileSink`` don't take the ``ClusterFinderMT`` as construction argument and don't spawn the collector thread during construction anymore. 
+  One needs to call ``collect()`` and pass ``ClusterFinderMT`` sink queue to start the collection process. The python factories ``ClusterVectorSink`` and ``ClusterFileSink`` taking the ``ClusterFinderMT`` as function input argument can still be used as before. 
+- `ClusterFinder` is renamed to `ClsuterFinderImpl`
+- ``ClusterVectorSink.steal_clusters()`` can be called while the collector
   is running and no longer raises on a collector that is not stopped. It
   returns the clusters collected since the last call; call ``sync()`` on the
   ``ClusterFinderMT`` first to get those of every frame given to it so far.
@@ -219,7 +230,7 @@
   terminates the program: the destructor stops the thread and closes the
   file. Calling ``stop()`` twice no longer raises. In Python the sink keeps
   its ``ClusterFinderMT`` alive.
-- Destroying a ``ClusterCollector`` without calling ``stop()`` no longer
+- Destroying a ``ClusterVectorSink`` without calling ``stop()`` no longer
   terminates the program: the destructor stops the collector thread. In
   Python the collector keeps its ``ClusterFinderMT`` alive.
 - Fixed ``VarClusterFinder`` crashing with a stack overflow on large

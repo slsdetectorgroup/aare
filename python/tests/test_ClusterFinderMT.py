@@ -2,13 +2,15 @@
 
 import numpy as np
 import pytest
-from test_ClusterFinder import N_SAMPLES, SHAPE, _test_frames
+from test_ClusterFinderImpl import N_SAMPLES, SHAPE, _test_frames
+
+from aare import _aare
 
 from aare import (
-    ClusterCollector,
+    ClusterVectorSink,
     ClusterFile,
     ClusterFileSink,
-    ClusterFinder,
+    ClusterFinderImpl,
     ClusterFinderMT,
     FastPedestal,
     read_state_header,
@@ -39,7 +41,7 @@ def _process(finder, frames, first=0):
 def _stop(finder, dtype=np.int32):
     """Stop the finder and return the number of clusters it found."""
     finder.stop()
-    collector = ClusterCollector(finder, dtype=dtype)
+    collector = ClusterVectorSink(finder, dtype=dtype)
     collector.stop()
     return sum(clusters.size for clusters in collector.steal_clusters())
 
@@ -87,6 +89,21 @@ def test_cluster_finder_mt_continues_from_state_file(tmp_path, dtype):
             restored.noise(thread_index), uninterrupted.noise(thread_index)
         )
 
+
+def test_cluster_finder_mt_set_nSigma_before_pedestal_is_ready():
+    shape = [10, 10]
+    n_samples = 4
+    cf =  _aare.ClusterFinderMT_Cluster3x3i(
+        shape, n_threads=2, min_pedestal_samples=n_samples
+    )
+    assert not cf.pedestal_ready()
+
+    cf.set_nSigma(50)
+
+    for i in range(n_samples):
+        cf.push_pedestal_frame(np.full(shape, 98 + 4 * (i % 2), dtype=np.uint16))
+    assert cf.pedestal_ready()
+    cf.stop()
 
 def test_cluster_finder_mt_load_state_takes_another_dtype(tmp_path):
     original = _finder_mt(np.int32)
@@ -155,7 +172,7 @@ def test_cluster_finder_mt_load_state_rejects_another_number_of_threads(tmp_path
 
 
 def test_cluster_finder_mt_loads_the_state_file_of_a_cluster_finder(tmp_path):
-    single = ClusterFinder(SHAPE, n_sigma=6.5, min_pedestal_samples=N_SAMPLES)
+    single = ClusterFinderImpl(SHAPE, n_sigma=6.5, min_pedestal_samples=N_SAMPLES)
     for frame in _test_frames(N_SAMPLES, seed=4):
         single.push_pedestal_frame(frame)
     single.save_state(tmp_path / "single.aare")
@@ -231,7 +248,7 @@ def test_cluster_finder_mt_sets_and_returns_pedestals(tmp_path):
 
 
 def test_cluster_finder_returns_and_saves_its_pedestal(tmp_path):
-    finder = ClusterFinder(SHAPE, n_sigma=4.1, min_pedestal_samples=N_SAMPLES)
+    finder = ClusterFinderImpl(SHAPE, n_sigma=4.1, min_pedestal_samples=N_SAMPLES)
     for frame in _test_frames(N_SAMPLES):
         finder.push_pedestal_frame(frame)
 
@@ -245,14 +262,14 @@ def test_cluster_finder_returns_and_saves_its_pedestal(tmp_path):
     assert not np.array_equal(pedestal.mean(), finder.pedestal)
 
     finder.save_pedestal(tmp_path / "pedestal.aare")
-    other = ClusterFinder(SHAPE, n_sigma=4.1, min_pedestal_samples=N_SAMPLES)
+    other = ClusterFinderImpl(SHAPE, n_sigma=4.1, min_pedestal_samples=N_SAMPLES)
     other.load_pedestal(tmp_path / "pedestal.aare")
     np.testing.assert_array_equal(other.pedestal, finder.pedestal)
 
 
 def test_clusters_can_be_stolen_from_a_running_collector():
     finder = _finder_mt()
-    collector = ClusterCollector(finder)
+    collector = ClusterVectorSink(finder)
     frames = _test_frames(N_SAMPLES + 20)
     _process(finder, frames[:N_SAMPLES])
 
@@ -301,17 +318,19 @@ def _frame_numbers(cluster_vectors):
     return sorted(clusters.frame_number for clusters in cluster_vectors)
 
 
-def test_collector_can_be_started_again():
+def test_collector_can_be_started_again(capfd):
     finder = _finder_with_pedestal()
-    collector = ClusterCollector(finder)
+    collector = ClusterVectorSink(finder)
 
     _find(finder, range(4))
     finder.sync()
     collector.stop()
     collector.stop()
 
-    collector.start()
-    collector.start()
+    collector.collect(finder)
+    capfd.readouterr()
+    collector.collect(finder)
+    assert "ClusterSink is already collecting" in capfd.readouterr().err
     _find(finder, range(4, 8))
     finder.sync()
     assert _frame_numbers(collector.steal_clusters()) == list(range(8))
@@ -322,7 +341,7 @@ def test_collector_can_be_started_again():
 
 def test_collector_can_be_dropped_without_stop():
     finder = _finder_with_pedestal()
-    collector = ClusterCollector(finder)
+    collector = ClusterVectorSink(finder)
     _find(finder, range(4))
     finder.sync()
     # The collector keeps the finder alive and stops its own thread
@@ -374,7 +393,7 @@ def test_file_sink_can_be_dropped_without_stop(tmp_path):
 
 def test_file_sink_raises_if_the_file_cannot_be_opened(tmp_path):
     finder = _finder_with_pedestal()
-    with pytest.raises(RuntimeError, match="Could not open"):
+    with pytest.raises(RuntimeError, match="could not open"):
         ClusterFileSink(finder, tmp_path / "missing" / "clusters.clust")
     finder.stop()
 
@@ -387,7 +406,7 @@ def test_running_finder_can_be_dropped():
 
 def test_finder_start_and_stop_can_be_repeated():
     finder = _finder_with_pedestal()
-    collector = ClusterCollector(finder)
+    collector = ClusterVectorSink(finder)
     finder.start()
     _find(finder, range(4))
     finder.stop()
