@@ -8,5 +8,6 @@ Cluster & Interpolation
    pyCluster
    pyClusterFinder
    pyClusterVector
+   pyClusterConverter
    pyInterpolation
    pyVarClusterFinder
