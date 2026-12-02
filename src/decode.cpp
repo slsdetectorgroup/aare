@@ -206,11 +206,16 @@ void expand4to8bit(NDView<const uint8_t, 1> input, NDView<uint8_t, 1> output) {
                         LOCATION, input.size(), 2 * input.size(), input.size(),
                         output.size()));
 
+    // Local pointers: a store to uint8_t may alias the members of the views,
+    // which then have to be reloaded every iteration and block vectorization.
+    const uint8_t *in = input.data();
+    uint8_t *out = output.data();
+
     // assumes little-endian
-    for (ssize_t i = 0; i < input.size(); ++i) {
-        uint8_t val = input(i);
-        output[2 * i] = (val & 0x0F);
-        output[2 * i + 1] = (val & 0xF0) >> 4;
+    for (ssize_t i = 0, n = input.size(); i < n; ++i) {
+        const uint8_t val = in[i];
+        out[2 * i] = (val & 0x0F);
+        out[2 * i + 1] = (val & 0xF0) >> 4;
     }
 }
 

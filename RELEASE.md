@@ -132,6 +132,16 @@
 
 ### API Changes:
 
+- ``NDArray`` and ``NDView`` share their indexing, compound assignment and
+  comparison through a common base (``NDOps``), so both now support the same
+  set: ``+=``, ``-=``, ``*=``, ``/=`` with a scalar, an ``NDArray``, an
+  ``NDView`` or an expression such as ``a * b`` (also with another element
+  type), ``&=`` with a scalar, ``==`` and ``!=``. New for ``NDView`` are
+  ``&=``, ``!=`` and ``+=``, ``-=``, ``*=`` with an array or view. An
+  expression on the right hand side is applied element by element without
+  a temporary array. ``NDView::operator/=`` with a view of another shape
+  now throws ``std::runtime_error`` like ``NDArray``; it was not checked
+  before. ``strides()`` returns a const reference instead of a copy.
 - ``ClusterCollector.steal_clusters()`` can be called while the collector
   is running and no longer raises on a collector that is not stopped. It
   returns the clusters collected since the last call; call ``sync()`` on the
@@ -183,6 +193,10 @@
 - ``VarClusterFinder`` is several times faster than the previous flood fill,
   on empty frames and on frames with thousands of clusters alike; see
   ``benchmarks/varclusterfinder_benchmark.cpp``.
+- ``expand4to8bit`` is about 20 times faster when built with clang. Indexing
+  ``uint8_t`` and 64 bit integer arrays with ``arr(i, j)`` in a loop can be
+  equally slow in user code; the NDArray documentation describes when and how
+  to avoid it.
 
 ### Bugfixes:
 

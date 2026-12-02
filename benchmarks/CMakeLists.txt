@@ -27,6 +27,7 @@ add_executable(benchmarks)
 target_sources(
   benchmarks
   PRIVATE ndarray_benchmark.cpp
+          ndops_benchmark.cpp
           ndview_benchmark.cpp
           calculateeta_benchmark.cpp
           reduce_benchmark.cpp
