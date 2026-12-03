@@ -37,3 +37,11 @@ Predefined Map for Quad with two iLGAD Sensors (25 µm strixel pitch, 2026 layou
     :special-members: __init__
     :members:
     :inherited-members:
+
+Predefined Map for Quad with two iLGAD Sensors (18.75 µm strixel pitch, 2026 layout)
+----------------------------------------------------------------------------------------
+
+.. autoclass:: Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap
+    :special-members: __init__
+    :members:
+    :inherited-members:

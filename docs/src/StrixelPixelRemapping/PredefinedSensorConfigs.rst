@@ -122,3 +122,22 @@ The strixel groups are combined by ``Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap`
 .. doxygenvariable:: aare::remap::config::jungfrau::Quad25_iLGAD_2026_right_tophalf
 
 .. doxygenvariable:: aare::remap::config::jungfrau::Quad25_iLGAD_2026
+
+Quad with two 1x2 chip iLGAD Sensors (18.75 µm strixel pitch, 2026 layout)
+----------------------------------------------------------------------------
+
+Same sensors, guardring and group placement as the 25 µm layout above, but with strixels of 18.75 µm pitch (``StrxP18``, strixel multiplicity 4, forward ordering): a strixel is 4 pixels wide and a quarter pixel high.
+Each of the four groups gives 60 strixel columns and 1000 strixel rows.
+``Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap`` combines them with 16 invalid strixel rows between the halves of each sensor and 4 invalid strixel columns between the sensors. These are the same physical gaps as for the 25 µm layout.
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026_pix
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026_left_bottomhalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026_left_tophalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026_right_bottomhalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026_right_tophalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026
