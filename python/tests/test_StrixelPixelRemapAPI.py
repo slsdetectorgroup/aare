@@ -220,3 +220,63 @@ def test_empty_map():
     assert output_arrays[1] == None
     assert output_arrays[2] == None
    
+
+
+def test_predefined_iLGAD_quad25_2026_remap():
+    """ Test predefined Jungfrau quad with two iLGAD sensors side by side (2026 layout) """
+
+    quad = strixelremap.Quad.placement_on_module
+
+    # whole quad: (750 + 12 gap rows + 750) x (80 + 6 gap columns + 80)
+    user_roi = ROI(quad.xmin, quad.xmax + 1, quad.ymin, quad.ymax + 1)
+
+    strixelpixelmap = strixelremap.Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap()
+    strixelpixelmap.calculate_map(user_roi)
+
+    group_maps = strixelpixelmap.group_maps
+    assert len(group_maps) == 1
+
+    index_map = np.array(group_maps[0].map)
+    assert index_map.shape == (1512, 166)
+
+    # gap rows between the halves and gap columns between the sensors are invalid
+    assert (index_map[750:762, :] == -1).all()
+    assert (index_map[:, 80:86] == -1).all()
+
+    # every active pixel is used exactly once: 4 groups of 240 x 250 pixels
+    valid = index_map[index_map >= 0]
+    assert valid.size == 4 * 240 * 250
+    assert np.unique(valid).size == valid.size
+
+    # index into the quad ROI (width 512)
+    assert index_map[0, 0] == 5 * 512 + 8              # left, bottom half
+    assert index_map[762, 0] == 257 * 512 + 8          # left, top half
+    assert index_map[0, 86] == 5 * 512 + 264           # right, bottom half
+    assert index_map[1511, 165] == 506 * 512 + 503     # right, top half
+
+    # remapping an index image gives the map itself
+    # (values wrap around at 65536, which is accounted for in the comparison)
+    image = (np.arange(512 * 512) % 65536).astype(np.uint16).reshape(512, 512)
+    strixelpixelmap2 = strixelremap.Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap()
+    remapped = strixelpixelmap2(user_roi, image)[0]
+    assert remapped.shape == (1512, 166)
+    assert (remapped[index_map >= 0] == (index_map[index_map >= 0] % 65536)).all()
+    assert (remapped[index_map < 0] == 0).all()
+
+
+def test_predefined_iLGAD_quad25_2026_partial_roi():
+    """ ROIs covering only part of the quad leave out the corresponding gaps """
+
+    strixelpixelmap = strixelremap.Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap()
+
+    strixelpixelmap.calculate_map(ROI(256, 512, 0, 512))   # left sensor only
+    assert strixelpixelmap.group_maps[0].map.shape == (1512, 80)
+
+    strixelpixelmap.calculate_map(ROI(512, 768, 0, 512))   # right sensor only
+    assert strixelpixelmap.group_maps[0].map.shape == (1512, 80)
+
+    strixelpixelmap.calculate_map(ROI(256, 768, 0, 256))   # bottom halves only
+    assert strixelpixelmap.group_maps[0].map.shape == (750, 166)
+
+    strixelpixelmap.calculate_map(ROI(0, 10, 0, 5))        # not on the quad
+    assert strixelpixelmap.group_maps[0].map.size == 0
