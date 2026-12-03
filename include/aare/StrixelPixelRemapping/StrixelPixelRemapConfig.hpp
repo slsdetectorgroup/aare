@@ -305,4 +305,101 @@ inline constexpr defs::SensorConfig<4> Quad25_iLGAD_2026{
     // .group_configs
     {Quad25_iLGAD_2026_left_bottomhalf, Quad25_iLGAD_2026_left_tophalf,
      Quad25_iLGAD_2026_right_bottomhalf, Quad25_iLGAD_2026_right_tophalf}};
+
+/************************************
+ * Quad, two 1x2 chip iLGAD sensors side by side, 18.75 um (2026 layout)
+ ************************************/
+
+/* Same sensor layout and group placement as `Quad25_iLGAD_2026`, but with
+ * strixels of 18.75 um pitch (multiplicity 4, `StrxP18`): a strixel is 4 pixels
+ * wide and 1/4 pixel high. Each group is 240 x 250 pixels, which gives
+ * 60 strixel columns and 1000 strixel rows.
+ * Group coordinates are given in the quad's coordinate system, see
+ * `Quad25_iLGAD_2026`.
+ */
+
+/// @brief Width in pixels of one of the two sensors in the 18.75 um quad.
+inline constexpr int Quad18_iLGAD_2026_sensor_width = 256;
+
+/// @brief Pixel geometry of the 18.75 um quad. The pixel grid is the whole
+/// 512x512 quad, the guardring (x = 8, y = 5) refers to each of the two
+/// sensors individually.
+inline constexpr defs::SensorPixelGeometry Quad18_iLGAD_2026_pix{
+    512, 512, {8, 5}};
+
+/// @brief Number of invalid strixel rows inserted between the bottom and the
+/// top half of each sensor (16 x 18.75 um = 300 um, as 12 x 25 um for 25 um).
+inline constexpr size_t Quad18_iLGAD_2026_strixel_gap_rows = 16;
+
+/// @brief Number of invalid strixel columns inserted between the two sensors.
+/// The 16 inactive pixel columns (2 x 8 guardring pixels) between the sensors
+/// correspond to exactly 16 / 4 = 4 strixel columns (a strixel is 4 pixels
+/// wide).
+inline constexpr size_t Quad18_iLGAD_2026_strixel_gap_cols = 4;
+
+/// @brief Bottom half of the left sensor (multiplicity 4, forward ordering)
+inline constexpr defs::GroupConfig Quad18_iLGAD_2026_left_bottomhalf{
+    StrxP18, //.strixel
+    {defs::ModuloOrdering::Forward},
+    // .placement_on_sensor
+    {Quad18_iLGAD_2026_pix.guardring.x, // 8
+     Quad18_iLGAD_2026_sensor_width - Quad18_iLGAD_2026_pix.guardring.x -
+         1,                                       // 247
+     Quad18_iLGAD_2026_pix.guardring.y,           // 5
+     (Quad18_iLGAD_2026_pix.num_pix_y / 2) - 2}}; // 254
+/* Number of strixel columns: 60
+ * Number of strixel rows: 1000
+ ********************************/
+
+/// @brief Top half of the left sensor (multiplicity 4, forward ordering)
+inline constexpr defs::GroupConfig Quad18_iLGAD_2026_left_tophalf{
+    StrxP18, //.strixel
+    {defs::ModuloOrdering::Forward},
+    // .placement_on_sensor
+    {Quad18_iLGAD_2026_pix.guardring.x, // 8
+     Quad18_iLGAD_2026_sensor_width - Quad18_iLGAD_2026_pix.guardring.x -
+         1,                                     // 247
+     (Quad18_iLGAD_2026_pix.num_pix_y / 2) + 1, // 257
+     Quad18_iLGAD_2026_pix.num_pix_y - Quad18_iLGAD_2026_pix.guardring.y -
+         1}}; // 506
+/* Number of strixel columns: 60
+ * Number of strixel rows: 1000
+ ********************************/
+
+/// @brief Bottom half of the right sensor (multiplicity 4, forward ordering)
+inline constexpr defs::GroupConfig Quad18_iLGAD_2026_right_bottomhalf{
+    StrxP18, //.strixel
+    {defs::ModuloOrdering::Forward},
+    // .placement_on_sensor
+    {Quad18_iLGAD_2026_sensor_width + Quad18_iLGAD_2026_pix.guardring.x, // 264
+     Quad18_iLGAD_2026_pix.num_pix_x - Quad18_iLGAD_2026_pix.guardring.x -
+         1,                                       // 503
+     Quad18_iLGAD_2026_pix.guardring.y,           // 5
+     (Quad18_iLGAD_2026_pix.num_pix_y / 2) - 2}}; // 254
+/* Number of strixel columns: 60
+ * Number of strixel rows: 1000
+ ********************************/
+
+/// @brief Top half of the right sensor (multiplicity 4, forward ordering)
+inline constexpr defs::GroupConfig Quad18_iLGAD_2026_right_tophalf{
+    StrxP18, //.strixel
+    {defs::ModuloOrdering::Forward},
+    // .placement_on_sensor
+    {Quad18_iLGAD_2026_sensor_width + Quad18_iLGAD_2026_pix.guardring.x, // 264
+     Quad18_iLGAD_2026_pix.num_pix_x - Quad18_iLGAD_2026_pix.guardring.x -
+         1,                                     // 503
+     (Quad18_iLGAD_2026_pix.num_pix_y / 2) + 1, // 257
+     Quad18_iLGAD_2026_pix.num_pix_y - Quad18_iLGAD_2026_pix.guardring.y -
+         1}}; // 506
+/* Number of strixel columns: 60
+ * Number of strixel rows: 1000
+ ********************************/
+
+/// @brief Sensor configuration of the 18.75 um quad with all four strixel
+/// groups. Group order: left bottom, left top, right bottom, right top.
+inline constexpr defs::SensorConfig<4> Quad18_iLGAD_2026{
+    Quad18_iLGAD_2026_pix, //.pixel =
+    // .group_configs
+    {Quad18_iLGAD_2026_left_bottomhalf, Quad18_iLGAD_2026_left_tophalf,
+     Quad18_iLGAD_2026_right_bottomhalf, Quad18_iLGAD_2026_right_tophalf}};
 } // namespace aare::remap::config::jungfrau

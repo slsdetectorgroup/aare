@@ -172,3 +172,32 @@ TEST_CASE("Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap: partial ROIs",
         CHECK(map.get_group_map(0).map.size() == 0);
     }
 }
+
+TEST_CASE("Quad18_iLGAD_2026 config is consistent",
+          "[remap][strixel_maps][quad2026]") {
+    using namespace config::jungfrau;
+
+    // same placement as the 25 um quad, multiplicity 4
+    const auto &groups = Quad18_iLGAD_2026.group_configs;
+    CHECK(groups[0].placement_on_sensor == InclusiveROI{8, 247, 5, 254});
+    CHECK(groups[1].placement_on_sensor == InclusiveROI{8, 247, 257, 506});
+    CHECK(groups[2].placement_on_sensor == InclusiveROI{264, 503, 5, 254});
+    CHECK(groups[3].placement_on_sensor == InclusiveROI{264, 503, 257, 506});
+
+    for (size_t i = 0; i < groups.size(); ++i) {
+        CHECK(groups[i].placement_on_sensor ==
+              Quad25_iLGAD_2026.group_configs[i].placement_on_sensor);
+        CHECK(groups[i].strixel.multiplicity == 4);
+        CHECK(groups[i].strixel.pitch_um == 18.75);
+        CHECK(groups[i].routing.mod_order == defs::ModuloOrdering::Forward);
+        CHECK(groups[i].placement_on_sensor.width() % 4 == 0);
+        CHECK(groups[i].placement_on_sensor.width() / 4 == 60);
+        CHECK(groups[i].placement_on_sensor.height() * 4 == 1000);
+    }
+
+    // same physical gaps as the 25 um quad: 300 um between the halves of a
+    // sensor, 1200 um between the sensors
+    CHECK(Quad18_iLGAD_2026_strixel_gap_rows * 75 / 4 ==
+          Quad25_iLGAD_2026_strixel_gap_rows * 75 / 3);
+    CHECK(Quad18_iLGAD_2026_strixel_gap_cols * 4 * 75 == 16 * 75);
+}
