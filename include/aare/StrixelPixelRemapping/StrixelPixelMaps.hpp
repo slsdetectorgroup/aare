@@ -391,4 +391,41 @@ class Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap
               config::jungfrau::Quad25_iLGAD_2026_strixel_gap_cols) {}
 };
 
+/**
+ * @brief StrixeltoPixelMap for the 2026 JUNGFRAU quad with two iLGAD sensors
+ * side by side (18.75 um strixel pitch, multiplicity 4).
+ *
+ * Same layout as Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap, but with
+ * strixels of 18.75 um pitch: a strixel is 4 pixels wide and 1/4 pixel high.
+ *
+ * @note The four strixel groups are combined into a single map:
+ * - the bottom and the top half of each sensor are joined vertically with
+ *   `Quad18_iLGAD_2026_strixel_gap_rows` (16) invalid strixel rows in between,
+ * - the left and the right sensor are joined horizontally with
+ *   `Quad18_iLGAD_2026_strixel_gap_cols` (4) invalid strixel columns in
+ * between.
+ *
+ * For a user ROI covering the whole quad the resulting map has
+ * 1000 + 16 + 1000 = 2016 rows and 60 + 4 + 60 = 124 columns. Parts that are
+ * not covered by the user ROI are left out together with their gap: a ROI
+ * that only covers one sensor gives that sensor alone, and a ROI that only
+ * covers one half of a sensor gives that half alone.
+ */
+class Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap
+    : public detail::TwoSensorQuadStrixelPixelMap {
+
+  public:
+    /**
+     * @brief Construct a new Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap object.
+     * @param bond_shift Bonding shift applied before the configured sensor
+     * rotation.
+     */
+    Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap(
+        const defs::BondShift &bond_shift = {0, 0})
+        : TwoSensorQuadStrixelPixelMap(
+              config::jungfrau::Quad18_iLGAD_2026, bond_shift,
+              config::jungfrau::Quad18_iLGAD_2026_strixel_gap_rows,
+              config::jungfrau::Quad18_iLGAD_2026_strixel_gap_cols) {}
+};
+
 } // namespace aare::remap

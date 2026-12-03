@@ -201,3 +201,104 @@ TEST_CASE("Quad18_iLGAD_2026 config is consistent",
           Quad25_iLGAD_2026_strixel_gap_rows * 75 / 3);
     CHECK(Quad18_iLGAD_2026_strixel_gap_cols * 4 * 75 == 16 * 75);
 }
+
+TEST_CASE("Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap: full quad",
+          "[remap][strixel_maps][quad2026]") {
+    Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap map;
+    map.calculate_map(quad_roi);
+
+    const auto &result = map.get_group_map(0);
+
+    // 1000 + 16 gap rows + 1000, 60 + 4 gap columns + 60
+    REQUIRE(result.map.shape(0) == 2016);
+    REQUIRE(result.map.shape(1) == 124);
+    CHECK(result.effective_roi == InclusiveROI{8, 503, 5, 506});
+
+    SECTION("gap rows and gap columns are invalid") {
+        for (ssize_t row = 1000; row < 1016; ++row)
+            for (ssize_t col = 0; col < 124; ++col)
+                CHECK(result.map(row, col) == -1);
+
+        for (ssize_t row = 0; row < 2016; ++row)
+            for (ssize_t col = 60; col < 64; ++col)
+                CHECK(result.map(row, col) == -1);
+    }
+
+    SECTION("every active pixel is used exactly once") {
+        std::set<ssize_t> used;
+        ssize_t n_valid = 0;
+        for (ssize_t row = 0; row < result.map.shape(0); ++row) {
+            for (ssize_t col = 0; col < result.map.shape(1); ++col) {
+                const auto idx = result.map(row, col);
+                if (idx >= 0) {
+                    ++n_valid;
+                    used.insert(idx);
+                }
+            }
+        }
+        // 4 groups of 240 x 250 pixels
+        CHECK(n_valid == 4 * 240 * 250);
+        CHECK(static_cast<ssize_t>(used.size()) == n_valid);
+    }
+
+    SECTION("explicit pixels, multiplicity 4, forward ordering") {
+        // left sensor, bottom half: first pixel row at y = 5
+        CHECK(result.map(0, 0) == quad_index(8, 5));
+        CHECK(result.map(1, 0) == quad_index(9, 5));
+        CHECK(result.map(2, 0) == quad_index(10, 5));
+        CHECK(result.map(3, 0) == quad_index(11, 5));
+        CHECK(result.map(4, 0) == quad_index(8, 6));
+        CHECK(result.map(0, 1) == quad_index(12, 5));
+        CHECK(result.map(999, 59) == quad_index(247, 254));
+
+        // left sensor, top half: starts after 16 gap rows, y = 257
+        CHECK(result.map(1016, 0) == quad_index(8, 257));
+        CHECK(result.map(1017, 0) == quad_index(9, 257));
+        CHECK(result.map(2015, 59) == quad_index(247, 506));
+
+        // right sensor: starts after 4 gap columns
+        CHECK(result.map(0, 64) == quad_index(264, 5));
+        CHECK(result.map(3, 64) == quad_index(267, 5));
+        CHECK(result.map(1016, 64) == quad_index(264, 257));
+        CHECK(result.map(2015, 123) == quad_index(503, 506));
+    }
+}
+
+TEST_CASE("Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap: partial ROIs",
+          "[remap][strixel_maps][quad2026]") {
+
+    SECTION("only the left sensor") {
+        Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap map;
+        map.calculate_map(ROI{256, 512, 0, 512});
+        const auto &result = map.get_group_map(0);
+        CHECK(result.map.shape(0) == 2016);
+        CHECK(result.map.shape(1) == 60);
+        CHECK(result.effective_roi == InclusiveROI{8, 247, 5, 506});
+    }
+
+    SECTION("only the right sensor") {
+        Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap map;
+        map.calculate_map(ROI{512, 768, 0, 512});
+        const auto &result = map.get_group_map(0);
+        CHECK(result.map.shape(0) == 2016);
+        CHECK(result.map.shape(1) == 60);
+        CHECK(result.effective_roi == InclusiveROI{264, 503, 5, 506});
+        // flat index is relative to the user ROI (width 256)
+        CHECK(result.map(0, 0) == 5 * 256 + 8);
+    }
+
+    SECTION("only the bottom halves of both sensors") {
+        Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap map;
+        map.calculate_map(ROI{256, 768, 0, 256});
+        const auto &result = map.get_group_map(0);
+        CHECK(result.map.shape(0) == 1000);
+        CHECK(result.map.shape(1) == 124);
+        CHECK(result.effective_roi == InclusiveROI{8, 503, 5, 254});
+    }
+
+    SECTION("ROI that does not touch any sensor") {
+        Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap map;
+        map.calculate_map(ROI{0, 10, 0, 5});
+        CHECK(map.get_group_map(0).map.size() == 0);
+    }
+}
