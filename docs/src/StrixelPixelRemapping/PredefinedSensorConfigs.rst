@@ -104,6 +104,40 @@ The sensor is partitioned into two strixel groups ``StrxP25``. See :ref:`predefi
 
 .. doxygenvariable:: aare::remap::config::jungfrau::Quad_iLGAD_tophalf
 
+Quad with two 1x2 chip iLGAD Sensors (25 µm strixel pitch, 2026 layout)
+-----------------------------------------------------------------------
 
+Two identical iLGAD sensors share the module's quad (Chip1+Chip2+Chip5+Chip6). The left sensor spans Chip1+Chip5, the right sensor Chip2+Chip6, so each sensor is 256 pixels wide and 512 pixels high with a guardring of 8 pixels in x and 5 pixels in y.
+Each sensor is partitioned into a bottom and a top strixel group (``StrxP25``, forward ordering). The two pixel rows at the chip boundary (rows 255 and 256) are not used.
+The strixel groups are combined by ``Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap`` with 12 invalid strixel rows between the halves of each sensor and 6 invalid strixel columns between the sensors.
 
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad25_iLGAD_2026_pix
 
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad25_iLGAD_2026_left_bottomhalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad25_iLGAD_2026_left_tophalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad25_iLGAD_2026_right_bottomhalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad25_iLGAD_2026_right_tophalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad25_iLGAD_2026
+
+Quad with two 1x2 chip iLGAD Sensors (18.75 µm strixel pitch, 2026 layout)
+----------------------------------------------------------------------------
+
+Same sensors, guardring and group placement as the 25 µm layout above, but with strixels of 18.75 µm pitch (``StrxP18``, strixel multiplicity 4, forward ordering): a strixel is 4 pixels wide and a quarter pixel high.
+Each of the four groups gives 60 strixel columns and 1000 strixel rows.
+``Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap`` combines them with 16 invalid strixel rows between the halves of each sensor and 4 invalid strixel columns between the sensors. These are the same physical gaps as for the 25 µm layout.
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026_pix
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026_left_bottomhalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026_left_tophalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026_right_bottomhalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026_right_tophalf
+
+.. doxygenvariable:: aare::remap::config::jungfrau::Quad18_iLGAD_2026
