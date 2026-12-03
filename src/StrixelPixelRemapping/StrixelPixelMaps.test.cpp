@@ -1,5 +1,7 @@
 #include "aare/StrixelPixelRemapping/StrixelPixelMaps.hpp"
 
+#include "aare/StrixelPixelRemapping/StrixelPixelRemapConfig.hpp"
+
 #include <catch2/catch_test_macros.hpp>
 
 using namespace aare;
@@ -34,4 +36,23 @@ TEST_CASE("combine_group_maps_horizontal: shape, gap and invalid input",
     different_height.effective_roi = InclusiveROI{10, 18, 0, 2};
     CHECK_THROWS_AS(detail::combine_group_maps_horizontal(a, different_height, 1),
                     std::logic_error);
+}
+
+TEST_CASE("Quad25_iLGAD_2026 config is consistent",
+          "[remap][strixel_maps][quad2026]") {
+    using namespace config::jungfrau;
+
+    const auto &groups = Quad25_iLGAD_2026.group_configs;
+    CHECK(groups[0].placement_on_sensor == InclusiveROI{8, 247, 5, 254});
+    CHECK(groups[1].placement_on_sensor == InclusiveROI{8, 247, 257, 506});
+    CHECK(groups[2].placement_on_sensor == InclusiveROI{264, 503, 5, 254});
+    CHECK(groups[3].placement_on_sensor == InclusiveROI{264, 503, 257, 506});
+
+    for (const auto &g : groups) {
+        CHECK(g.strixel.multiplicity == 3);
+        CHECK(g.routing.mod_order == defs::ModuloOrdering::Forward);
+        CHECK(g.placement_on_sensor.width() % 3 == 0);
+        CHECK(g.placement_on_sensor.width() == 240);
+        CHECK(g.placement_on_sensor.height() == 250);
+    }
 }
