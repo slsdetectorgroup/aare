@@ -591,6 +591,7 @@ if(AARE_TESTS)
       ${CMAKE_CURRENT_SOURCE_DIR}/src/StateFile.test.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/src/StrixelPixelRemapping/InclusiveROI.test.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/src/StrixelPixelRemapping/StrixelPixelRemapAlgorithm.test.cpp
+      ${CMAKE_CURRENT_SOURCE_DIR}/src/StrixelPixelRemapping/StrixelPixelMaps.test.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/task.test.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/src/VarClusterFinder.test.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/RingBufferPool.test.cpp

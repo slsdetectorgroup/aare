@@ -100,6 +100,79 @@ combine_group_maps(defs::StrixelGroupToPixelMap const &first,
     return {std::move(combined), effective_roi};
 }
 
+
+/**
+ * @brief Combine TWO horizontally ordered group remapping maps.
+ *
+ * Concatenates the maps left to right in the order provided, inserting
+ * `gap_cols` columns of invalid entries (-1) between them. This is the
+ * horizontal counterpart of `combine_group_maps`.
+ *
+ * Both maps must have the same number of rows and cover the same y extent.
+ *
+ * The returned effective ROI is the bounding ROI covering the effective ROIs
+ * of both input maps. It describes the physical source-pixel region and does
+ * not encode the artificial strixel gap columns in the output map.
+ *
+ * @param first Group map that comes first (left) in output space.
+ * @param second Group map that comes second (right) in output space.
+ * @param gap_cols Number of invalid strixel columns inserted between the maps.
+ *
+ * @return Combined strixel-to-pixel map.
+ *
+ * @throws std::logic_error if the maps have different heights.
+ */
+inline defs::StrixelGroupToPixelMap
+combine_group_maps_horizontal(defs::StrixelGroupToPixelMap const &first,
+                              defs::StrixelGroupToPixelMap const &second,
+                              size_t gap_cols) {
+
+    const ssize_t nrows = first.map.shape(0);
+
+    if (second.map.shape(0) != nrows) {
+        throw std::logic_error(
+            "Cannot combine maps with different numbers of rows");
+    }
+
+    if (first.effective_roi.ymin != second.effective_roi.ymin ||
+        first.effective_roi.ymax != second.effective_roi.ymax) {
+        throw std::logic_error(
+            "Cannot combine group maps with different y extents");
+    }
+
+    const ssize_t ncols_first = first.map.shape(1);
+    const ssize_t ncols_second = second.map.shape(1);
+    const ssize_t total_cols =
+        ncols_first + ncols_second + static_cast<ssize_t>(gap_cols);
+
+    // -1 represents an output strixel position without a source pixel.
+    NDArray<ssize_t, 2> combined({nrows, total_cols}, -1);
+
+    auto copy_map = [&](auto const &source, ssize_t destination_col) {
+        for (ssize_t row = 0; row < nrows; ++row) {
+            for (ssize_t col = 0; col < source.map.shape(1); ++col) {
+                combined(row, destination_col + col) = source.map(row, col);
+            }
+        }
+    };
+
+    copy_map(first, 0);
+    copy_map(second, ncols_first + static_cast<ssize_t>(gap_cols));
+
+    // Bounding pixel ROI covered by the combined maps.
+    InclusiveROI effective_roi = first.effective_roi;
+    effective_roi.xmin =
+        std::min(effective_roi.xmin, second.effective_roi.xmin);
+    effective_roi.xmax =
+        std::max(effective_roi.xmax, second.effective_roi.xmax);
+    effective_roi.ymin =
+        std::min(effective_roi.ymin, second.effective_roi.ymin);
+    effective_roi.ymax =
+        std::max(effective_roi.ymax, second.effective_roi.ymax);
+
+    return {std::move(combined), effective_roi};
+}
+
 } // namespace detail
 
 /**
