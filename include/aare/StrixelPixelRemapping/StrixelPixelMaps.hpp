@@ -100,7 +100,6 @@ combine_group_maps(defs::StrixelGroupToPixelMap const &first,
     return {std::move(combined), effective_roi};
 }
 
-
 /**
  * @brief Combine TWO horizontally ordered group remapping maps.
  *
@@ -278,7 +277,8 @@ class Jungfrau_iLGAD_Quad_StrixelPixelMap
  * - the bottom and the top half of each sensor are joined vertically with
  *   `Quad25_iLGAD_2026_strixel_gap_rows` (12) invalid strixel rows in between,
  * - the left and the right sensor are joined horizontally with
- *   `Quad25_iLGAD_2026_strixel_gap_cols` (6) invalid strixel columns in between.
+ *   `Quad25_iLGAD_2026_strixel_gap_cols` (6) invalid strixel columns in
+ * between.
  *
  * For a user ROI covering the whole quad the resulting map has
  * 750 + 12 + 750 = 1512 rows and 80 + 6 + 80 = 166 columns. Parts that are
@@ -340,11 +340,10 @@ class Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap
         const auto right = join_halves(strixel_to_pixel_map(groups[2]),
                                        strixel_to_pixel_map(groups[3]));
 
-        m_group_maps[0] =
-            join(left, right, [](const auto &l, const auto &r) {
-                return detail::combine_group_maps_horizontal(
-                    l, r, config::jungfrau::Quad25_iLGAD_2026_strixel_gap_cols);
-            });
+        m_group_maps[0] = join(left, right, [](const auto &l, const auto &r) {
+            return detail::combine_group_maps_horizontal(
+                l, r, config::jungfrau::Quad25_iLGAD_2026_strixel_gap_cols);
+        });
     }
 };
 

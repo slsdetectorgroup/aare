@@ -36,8 +36,9 @@ TEST_CASE("combine_group_maps_horizontal: shape, gap and invalid input",
     defs::StrixelGroupToPixelMap different_height;
     different_height.map = NDArray<ssize_t, 2>({3, 3}, 2);
     different_height.effective_roi = InclusiveROI{10, 18, 0, 2};
-    CHECK_THROWS_AS(detail::combine_group_maps_horizontal(a, different_height, 1),
-                    std::logic_error);
+    CHECK_THROWS_AS(
+        detail::combine_group_maps_horizontal(a, different_height, 1),
+        std::logic_error);
 }
 
 TEST_CASE("Quad25_iLGAD_2026 config is consistent",

@@ -101,7 +101,8 @@ void define_predefinedConfigs(py::module &m) {
         aare::remap::config::jungfrau::Quad25_iLGAD_2026_right_bottomhalf;
     m.attr("Quad25_iLGAD_2026_right_tophalf") =
         aare::remap::config::jungfrau::Quad25_iLGAD_2026_right_tophalf;
-    m.attr("Quad25_iLGAD_2026") = aare::remap::config::jungfrau::Quad25_iLGAD_2026;
+    m.attr("Quad25_iLGAD_2026") =
+        aare::remap::config::jungfrau::Quad25_iLGAD_2026;
     m.attr("Quad25_iLGAD_2026_strixel_gap_rows") =
         aare::remap::config::jungfrau::Quad25_iLGAD_2026_strixel_gap_rows;
     m.attr("Quad25_iLGAD_2026_strixel_gap_cols") =

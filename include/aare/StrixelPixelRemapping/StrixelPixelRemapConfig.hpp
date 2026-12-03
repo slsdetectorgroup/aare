@@ -227,7 +227,8 @@ inline constexpr int Quad25_iLGAD_2026_sensor_width = 256;
 /// @brief Pixel geometry of the 2026 quad layout. The pixel grid is the whole
 /// 512x512 quad, the guardring (x = 8, y = 5) refers to each of the two
 /// sensors individually.
-inline constexpr defs::SensorPixelGeometry Quad25_iLGAD_2026_pix{512, 512, {8, 5}};
+inline constexpr defs::SensorPixelGeometry Quad25_iLGAD_2026_pix{
+    512, 512, {8, 5}};
 
 /// @brief Number of invalid strixel rows inserted between the bottom and the
 /// top half of each sensor.
@@ -244,10 +245,11 @@ inline constexpr defs::GroupConfig Quad25_iLGAD_2026_left_bottomhalf{
     StrxP25, //.strixel
     {defs::ModuloOrdering::Forward},
     // .placement_on_sensor
-    {Quad25_iLGAD_2026_pix.guardring.x,                              // 8
-     Quad25_iLGAD_2026_sensor_width - Quad25_iLGAD_2026_pix.guardring.x - 1, // 247
-     Quad25_iLGAD_2026_pix.guardring.y,                              // 5
-     (Quad25_iLGAD_2026_pix.num_pix_y / 2) - 2}};                    // 254
+    {Quad25_iLGAD_2026_pix.guardring.x, // 8
+     Quad25_iLGAD_2026_sensor_width - Quad25_iLGAD_2026_pix.guardring.x -
+         1,                                       // 247
+     Quad25_iLGAD_2026_pix.guardring.y,           // 5
+     (Quad25_iLGAD_2026_pix.num_pix_y / 2) - 2}}; // 254
 /* Number of strixel columns: 80
  * Number of strixel rows: 750
  ********************************/
@@ -257,9 +259,10 @@ inline constexpr defs::GroupConfig Quad25_iLGAD_2026_left_tophalf{
     StrxP25, //.strixel
     {defs::ModuloOrdering::Forward},
     // .placement_on_sensor
-    {Quad25_iLGAD_2026_pix.guardring.x,                              // 8
-     Quad25_iLGAD_2026_sensor_width - Quad25_iLGAD_2026_pix.guardring.x - 1, // 247
-     (Quad25_iLGAD_2026_pix.num_pix_y / 2) + 1,                      // 257
+    {Quad25_iLGAD_2026_pix.guardring.x, // 8
+     Quad25_iLGAD_2026_sensor_width - Quad25_iLGAD_2026_pix.guardring.x -
+         1,                                     // 247
+     (Quad25_iLGAD_2026_pix.num_pix_y / 2) + 1, // 257
      Quad25_iLGAD_2026_pix.num_pix_y - Quad25_iLGAD_2026_pix.guardring.y -
          1}}; // 506
 /* Number of strixel columns: 80
@@ -273,7 +276,7 @@ inline constexpr defs::GroupConfig Quad25_iLGAD_2026_right_bottomhalf{
     // .placement_on_sensor
     {Quad25_iLGAD_2026_sensor_width + Quad25_iLGAD_2026_pix.guardring.x, // 264
      Quad25_iLGAD_2026_pix.num_pix_x - Quad25_iLGAD_2026_pix.guardring.x -
-         1,                                     // 503
+         1,                                       // 503
      Quad25_iLGAD_2026_pix.guardring.y,           // 5
      (Quad25_iLGAD_2026_pix.num_pix_y / 2) - 2}}; // 254
 /* Number of strixel columns: 80
@@ -287,8 +290,8 @@ inline constexpr defs::GroupConfig Quad25_iLGAD_2026_right_tophalf{
     // .placement_on_sensor
     {Quad25_iLGAD_2026_sensor_width + Quad25_iLGAD_2026_pix.guardring.x, // 264
      Quad25_iLGAD_2026_pix.num_pix_x - Quad25_iLGAD_2026_pix.guardring.x -
-         1,                                       // 503
-     (Quad25_iLGAD_2026_pix.num_pix_y / 2) + 1,     // 257
+         1,                                     // 503
+     (Quad25_iLGAD_2026_pix.num_pix_y / 2) + 1, // 257
      Quad25_iLGAD_2026_pix.num_pix_y - Quad25_iLGAD_2026_pix.guardring.y -
          1}}; // 506
 /* Number of strixel columns: 80
