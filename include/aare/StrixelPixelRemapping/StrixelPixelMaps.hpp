@@ -266,4 +266,86 @@ class Jungfrau_iLGAD_Quad_StrixelPixelMap
     }
 };
 
+/**
+ * @brief StrixeltoPixelMap for the 2026 JUNGFRAU quad with two iLGAD sensors
+ * side by side (25 um strixel pitch, multiplicity 3).
+ *
+ * The quad (Chip1+Chip2+Chip5+Chip6) carries two identical sensors: the left
+ * one spans Chip1+Chip5, the right one Chip2+Chip6. Each sensor consists of a
+ * bottom and a top strixel group (multiplicity 3, forward ordering).
+ *
+ * @note The four strixel groups are combined into a single map:
+ * - the bottom and the top half of each sensor are joined vertically with
+ *   `Quad25_iLGAD_2026_strixel_gap_rows` (12) invalid strixel rows in between,
+ * - the left and the right sensor are joined horizontally with
+ *   `Quad25_iLGAD_2026_strixel_gap_cols` (6) invalid strixel columns in between.
+ *
+ * For a user ROI covering the whole quad the resulting map has
+ * 750 + 12 + 750 = 1512 rows and 80 + 6 + 80 = 166 columns. Parts that are
+ * not covered by the user ROI are left out together with their gap: a ROI
+ * that only covers one sensor gives that sensor alone, and a ROI that only
+ * covers one half of a sensor gives that half alone.
+ */
+class Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap
+    : public aare::remap::StrixelPixelMap<4, 1> {
+
+  public:
+    /**
+     * @brief Construct a new Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap object.
+     * @param bond_shift Bonding shift applied before the configured sensor
+     * rotation.
+     */
+    Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap(
+        const defs::BondShift &bond_shift = {0, 0})
+        : StrixelPixelMap<4, 1>(config::jungfrau::Quad25_iLGAD_2026,
+                                aare::remap::config::jungfrau::Quad,
+                                bond_shift) {}
+
+    /**
+     * @brief Calculate the strixel-to-pixel order maps for all strixel groups
+     * based on the user-specified ROI.
+     * @param user_roi User-specified ROI in the module's native coordinate
+     * system.
+     * @note This implementation combines the four strixel groups into a single
+     * map, with invalid strixel rows between the halves of each sensor and
+     * invalid strixel columns between the two sensors.
+     */
+    void calculate_map(const ROI &user_roi) override {
+        m_user_roi = toInclusiveROI(user_roi);
+
+        const auto &groups = m_sensorconfig.group_configs;
+
+        // Join two maps; if one of them is not covered by the user ROI, the
+        // other one is returned without gap.
+        auto join = [](const defs::StrixelGroupToPixelMap &first,
+                       const defs::StrixelGroupToPixelMap &second,
+                       auto combine) -> defs::StrixelGroupToPixelMap {
+            if (first.map.size() == 0)
+                return second;
+            if (second.map.size() == 0)
+                return first;
+            return combine(first, second);
+        };
+
+        auto join_halves = [&](const defs::StrixelGroupToPixelMap &bottom,
+                               const defs::StrixelGroupToPixelMap &top) {
+            return join(bottom, top, [](const auto &b, const auto &t) {
+                return detail::combine_group_maps(
+                    b, t, config::jungfrau::Quad25_iLGAD_2026_strixel_gap_rows);
+            });
+        };
+
+        const auto left = join_halves(strixel_to_pixel_map(groups[0]),
+                                      strixel_to_pixel_map(groups[1]));
+        const auto right = join_halves(strixel_to_pixel_map(groups[2]),
+                                       strixel_to_pixel_map(groups[3]));
+
+        m_group_maps[0] =
+            join(left, right, [](const auto &l, const auto &r) {
+                return detail::combine_group_maps_horizontal(
+                    l, r, config::jungfrau::Quad25_iLGAD_2026_strixel_gap_cols);
+            });
+    }
+};
+
 } // namespace aare::remap
