@@ -4,6 +4,11 @@
 
 ### New Features:
 
+- Added ``Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap`` and the sensor configuration
+  ``Quad25_iLGAD_2026`` for a Jungfrau quad carrying two iLGAD sensors side by side
+  (Chip1+Chip5 and Chip2+Chip6). The four strixel groups are combined into one
+  map with 12 invalid strixel rows between the halves of each sensor and 6
+  invalid strixel columns between the sensors.
 - Added ``Histogram<Ndim, T>`` (``aare/hist/Histogram.hpp``) and
   ``UniformAxis<T>`` (``aare/hist/UniformAxis.hpp``), a histogram with a
   fixed number of dimensions that counts entries. Each axis has evenly
