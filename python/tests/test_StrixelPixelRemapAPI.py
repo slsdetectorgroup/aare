@@ -280,3 +280,56 @@ def test_predefined_iLGAD_quad25_2026_partial_roi():
 
     strixelpixelmap.calculate_map(ROI(0, 10, 0, 5))        # not on the quad
     assert strixelpixelmap.group_maps[0].map.size == 0
+
+
+def test_predefined_iLGAD_quad18_2026_remap():
+    """ Test predefined Jungfrau quad with two 18.75 um iLGAD sensors (2026 layout) """
+
+    quad = strixelremap.Quad.placement_on_module
+
+    # whole quad: (1000 + 16 gap rows + 1000) x (60 + 4 gap columns + 60)
+    user_roi = ROI(quad.xmin, quad.xmax + 1, quad.ymin, quad.ymax + 1)
+
+    strixelpixelmap = strixelremap.Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap()
+    strixelpixelmap.calculate_map(user_roi)
+
+    group_maps = strixelpixelmap.group_maps
+    assert len(group_maps) == 1
+
+    index_map = np.array(group_maps[0].map)
+    assert index_map.shape == (2016, 124)
+
+    # gap rows between the halves and gap columns between the sensors are invalid
+    assert (index_map[1000:1016, :] == -1).all()
+    assert (index_map[:, 60:64] == -1).all()
+
+    # every active pixel is used exactly once: 4 groups of 240 x 250 pixels
+    valid = index_map[index_map >= 0]
+    assert valid.size == 4 * 240 * 250
+    assert np.unique(valid).size == valid.size
+
+    # index into the quad ROI (width 512), multiplicity 4
+    assert index_map[0, 0] == 5 * 512 + 8              # left, bottom half
+    assert index_map[3, 0] == 5 * 512 + 11
+    assert index_map[4, 0] == 6 * 512 + 8
+    assert index_map[1016, 0] == 257 * 512 + 8         # left, top half
+    assert index_map[0, 64] == 5 * 512 + 264           # right, bottom half
+    assert index_map[2015, 123] == 506 * 512 + 503     # right, top half
+
+
+def test_predefined_iLGAD_quad18_2026_partial_roi():
+    """ ROIs covering only part of the quad leave out the corresponding gaps """
+
+    strixelpixelmap = strixelremap.Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap()
+
+    strixelpixelmap.calculate_map(ROI(256, 512, 0, 512))   # left sensor only
+    assert strixelpixelmap.group_maps[0].map.shape == (2016, 60)
+
+    strixelpixelmap.calculate_map(ROI(512, 768, 0, 512))   # right sensor only
+    assert strixelpixelmap.group_maps[0].map.shape == (2016, 60)
+
+    strixelpixelmap.calculate_map(ROI(256, 768, 0, 256))   # bottom halves only
+    assert strixelpixelmap.group_maps[0].map.shape == (1000, 124)
+
+    strixelpixelmap.calculate_map(ROI(0, 10, 0, 5))        # not on the quad
+    assert strixelpixelmap.group_maps[0].map.size == 0
