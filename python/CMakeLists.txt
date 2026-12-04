@@ -1,24 +1,26 @@
 # SPDX-License-Identifier: MPL-2.0
 
-find_package(
-  Python 3.10
-  COMPONENTS Interpreter Development.Module
-  REQUIRED)
+find_package(Python 3.10 COMPONENTS Interpreter Development.Module REQUIRED)
 set(PYBIND11_FINDPYTHON ON) # Needed for RH8
 
 # Build pybind11 from source or find it depending on configuration
 if(AARE_FETCH_PYBIND11)
-  aare_declare_dependency(
-    pybind11
-    # https://github.com/pybind/pybind11/archive/refs/tags/v3.0.3.tar.gz
-    ARCHIVE pybind11-3.0.3.tar.gz
-    SHA256 787459e1e186ee82001759508fefa408373eae8a076ffe0078b126c6f8f0ec5e
-    GITHUB GIT_REPOSITORY https://github.com/pybind/pybind11
-           GIT_TAG v3.0.3
-           GIT_SHALLOW TRUE)
-  FetchContent_MakeAvailable(pybind11)
+    aare_declare_dependency(
+        pybind11
+        # https://github.com/pybind/pybind11/archive/refs/tags/v3.0.3.tar.gz
+        ARCHIVE pybind11-3.0.3.tar.gz
+        SHA256 787459e1e186ee82001759508fefa408373eae8a076ffe0078b126c6f8f0ec5e
+        GITHUB
+            GIT_REPOSITORY
+            https://github.com/pybind/pybind11
+            GIT_TAG
+            v3.0.3
+            GIT_SHALLOW
+            TRUE
+    )
+    FetchContent_MakeAvailable(pybind11)
 else()
-  find_package(pybind11 3.0.3 REQUIRED)
+    find_package(pybind11 3.0.3 REQUIRED)
 endif()
 
 # The compiled python extension. Each bind_*.cpp holds the bindings of one class
@@ -47,22 +49,42 @@ set(_aare_py_io
     src/bind_CtbRawFile.cpp
     src/bind_JungfrauDataFile.cpp
     src/bind_MultiThreadedFileReader.cpp
-    src/bind_DataSetAggregation.cpp)
-set(_aare_py_core src/bind_Defs.cpp src/bind_GapPixels.cpp
-                  src/bind_PixelMap.cpp src/bind_testing.cpp)
-set(_aare_py_hist src/bind_Histogram.cpp src/bind_PixelHistogram.cpp
-                  src/bind_PedestalTrackingPixelHistogram.cpp)
-set(_aare_py_pedestal src/bind_Pedestal.cpp src/bind_FastPedestal.cpp
-                      src/bind_StateFile.cpp src/bind_calibration.cpp)
+    src/bind_DataSetAggregation.cpp
+)
+set(_aare_py_core
+    src/bind_Defs.cpp
+    src/bind_GapPixels.cpp
+    src/bind_PixelMap.cpp
+    src/bind_testing.cpp
+)
+set(_aare_py_hist
+    src/bind_Histogram.cpp
+    src/bind_PixelHistogram.cpp
+    src/bind_PedestalTrackingPixelHistogram.cpp
+)
+set(_aare_py_pedestal
+    src/bind_Pedestal.cpp
+    src/bind_FastPedestal.cpp
+    src/bind_StateFile.cpp
+    src/bind_calibration.cpp
+)
 set(_aare_py_fit src/bind_Fit.cpp src/bind_Interpolator.cpp)
 
 set(_aare_py_strixelremap
     src/StrixelRemap/bind_InclusiveROI.cpp
     src/StrixelRemap/bind_PredefinedVariables.cpp
     src/StrixelRemap/bind_StrixelPixelMapDefs.cpp
-    src/StrixelRemap/bind_strixelmaps.cpp)
+    src/StrixelRemap/bind_strixelmaps.cpp
+)
 
-set(_aare_py_groups io core hist pedestal fit strixelremap)
+set(_aare_py_groups
+    io
+    core
+    hist
+    pedestal
+    fit
+    strixelremap
+)
 
 pybind11_add_module(
   _aare # name of the module
@@ -81,41 +103,50 @@ pybind11_add_module(
   ${_aare_py_fit}
   ${_aare_py_strixelremap}
   src/bind_Eta.cpp
-  src/bind_VarClusterFinder.cpp)
+  src/bind_VarClusterFinder.cpp
+)
 
 if(AARE_PYTHON_UNITY_BUILD)
-  if(CMAKE_VERSION VERSION_LESS 3.18)
-    message(
-      WARNING
-        "AARE_PYTHON_UNITY_BUILD needs CMake 3.18 or newer; compiling the python bindings as individual translation units"
-    )
-  else()
-    set_target_properties(_aare PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE
-                                                          GROUP)
-    foreach(group IN LISTS _aare_py_groups)
-      set_source_files_properties(${_aare_py_${group}} PROPERTIES UNITY_GROUP
-                                                                  ${group})
-    endforeach()
-  endif()
+    if(CMAKE_VERSION VERSION_LESS 3.18)
+        message(
+            WARNING
+            "AARE_PYTHON_UNITY_BUILD needs CMake 3.18 or newer; compiling the python bindings as individual translation units"
+        )
+    else()
+        set_target_properties(
+            _aare
+            PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE GROUP
+        )
+        foreach(group IN LISTS _aare_py_groups)
+            set_source_files_properties(
+                ${_aare_py_${group}}
+                PROPERTIES UNITY_GROUP ${group}
+            )
+        endforeach()
+    endif()
 endif()
 
-set_target_properties(_aare PROPERTIES LIBRARY_OUTPUT_DIRECTORY
-                                       ${CMAKE_BINARY_DIR})
+set_target_properties(
+    _aare
+    PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
+)
 target_link_libraries(_aare PRIVATE aare_core aare_compiler_flags)
 
 # The pybind11_add_module extras that NO_EXTRAS skipped, LTO excepted
 if(MSVC)
-  target_link_libraries(_aare PRIVATE pybind11::windows_extras) # /bigobj, /MP
+    target_link_libraries(_aare PRIVATE pybind11::windows_extras) # /bigobj, /MP
 elseif(CMAKE_BUILD_TYPE)
-  string(TOUPPER "${CMAKE_BUILD_TYPE}" _aare_build_type)
-  if(NOT _aare_build_type MATCHES "DEBUG|RELWITHDEBINFO|NONE")
-    pybind11_strip(_aare) # strip symbols from optimized builds
-  endif()
+    string(TOUPPER "${CMAKE_BUILD_TYPE}" _aare_build_type)
+    if(NOT _aare_build_type MATCHES "DEBUG|RELWITHDEBINFO|NONE")
+        pybind11_strip(_aare) # strip symbols from optimized builds
+    endif()
 endif()
 
 target_include_directories(
-  _aare SYSTEM
-  PRIVATE $<TARGET_PROPERTY:aare::Minuit2,INTERFACE_INCLUDE_DIRECTORIES>)
+    _aare
+    SYSTEM
+    PRIVATE $<TARGET_PROPERTY:aare::Minuit2,INTERFACE_INCLUDE_DIRECTORIES>
+)
 
 # List of python files to be copied to the build directory
 set(PYTHON_FILES
@@ -136,43 +167,43 @@ set(PYTHON_FILES
     aare/ScanParameters.py
     aare/strixelremap/__init__.py
     aare/strixelremap/StrixelRemapFactories.py
-    aare/utils.py)
+    aare/utils.py
+)
 
 # Copy the python files to the build directory
 foreach(FILE ${PYTHON_FILES})
-  configure_file(${FILE} ${CMAKE_BINARY_DIR}/${FILE})
+    configure_file(${FILE} ${CMAKE_BINARY_DIR}/${FILE})
 endforeach(FILE ${PYTHON_FILES})
 
-set_target_properties(_aare PROPERTIES LIBRARY_OUTPUT_DIRECTORY
-                                       ${CMAKE_BINARY_DIR}/aare)
+set_target_properties(
+    _aare
+    PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/aare
+)
 
 set(PYTHON_EXAMPLES examples/play.py examples/fits.py)
 
 # Copy the python examples to the build directory
 foreach(FILE ${PYTHON_EXAMPLES})
-  configure_file(${FILE} ${CMAKE_BINARY_DIR}/${FILE})
-  message(STATUS "Copying ${FILE} to ${CMAKE_BINARY_DIR}/${FILE}")
+    configure_file(${FILE} ${CMAKE_BINARY_DIR}/${FILE})
+    message(STATUS "Copying ${FILE} to ${CMAKE_BINARY_DIR}/${FILE}")
 endforeach(FILE ${PYTHON_EXAMPLES})
 
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/../VERSION
-               ${CMAKE_BINARY_DIR}/aare/VERSION)
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../VERSION
+    ${CMAKE_BINARY_DIR}/aare/VERSION
+)
 if(AARE_INSTALL_PYTHONEXT)
-  install(
-    TARGETS _aare
-    EXPORT "${TARGETS_EXPORT_NAME}"
-    LIBRARY DESTINATION aare COMPONENT python)
-
-  # Keep the subdirectory of each file (aare/strixelremap/...); a single
-  # install(FILES) would flatten them all into aare/
-  foreach(FILE ${PYTHON_FILES})
-    get_filename_component(FILE_DIR ${FILE} DIRECTORY)
     install(
-      FILES ${FILE}
-      DESTINATION ${FILE_DIR}
-      COMPONENT python)
-  endforeach()
-  install(
-    FILES ../VERSION
-    DESTINATION aare
-    COMPONENT python)
+        TARGETS _aare
+        EXPORT "${TARGETS_EXPORT_NAME}"
+        LIBRARY DESTINATION aare COMPONENT python
+    )
+
+    # Keep the subdirectory of each file (aare/strixelremap/...); a single
+    # install(FILES) would flatten them all into aare/
+    foreach(FILE ${PYTHON_FILES})
+        get_filename_component(FILE_DIR ${FILE} DIRECTORY)
+        install(FILES ${FILE} DESTINATION ${FILE_DIR} COMPONENT python)
+    endforeach()
+    install(FILES ../VERSION DESTINATION aare COMPONENT python)
 endif()

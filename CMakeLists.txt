@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: MPL-2.0
+
 cmake_minimum_required(VERSION 3.15)
 
 project(
-  aare
-  DESCRIPTION "Data processing library for PSI detectors"
-  HOMEPAGE_URL "https://github.com/slsdetectorgroup/aare"
-  LANGUAGES C CXX)
+    aare
+    DESCRIPTION "Data processing library for PSI detectors"
+    HOMEPAGE_URL "https://github.com/slsdetectorgroup/aare"
+    LANGUAGES C CXX
+)
 
 # Read VERSION file into project version
 set(VERSION_FILE "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
@@ -18,14 +20,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 execute_process(
-  COMMAND git log -1 --format=%h
-  WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
-  OUTPUT_VARIABLE GIT_HASH
-  OUTPUT_STRIP_TRAILING_WHITESPACE)
+    COMMAND git log -1 --format=%h
+    WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
+    OUTPUT_VARIABLE GIT_HASH
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
 message(STATUS "Building from git hash: ${GIT_HASH}")
 
 if(${CMAKE_VERSION} VERSION_GREATER "3.24")
-  cmake_policy(SET CMP0135 NEW) # Fetch content download timestamp
+    cmake_policy(SET CMP0135 NEW) # Fetch content download timestamp
 endif()
 cmake_policy(SET CMP0079 NEW)
 
@@ -44,9 +47,10 @@ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake" ${CMAKE_MODULE_PATH})
 # General options
 option(AARE_PYTHON_BINDINGS "Build python bindings" OFF)
 option(
-  AARE_PYTHON_UNITY_BUILD
-  "Compile the python bindings as one translation unit per binding area instead of one per class: less total compiler time, fewer units to build in parallel"
-  OFF)
+    AARE_PYTHON_UNITY_BUILD
+    "Compile the python bindings as one translation unit per binding area instead of one per class: less total compiler time, fewer units to build in parallel"
+    OFF
+)
 option(AARE_TESTS "Build tests" OFF)
 option(AARE_BENCHMARKS "Build benchmarks" OFF)
 option(AARE_EXAMPLES "Build examples" OFF)
@@ -55,14 +59,16 @@ option(AARE_DOCS "Build documentation" OFF)
 option(AARE_VERBOSE "Verbose output" OFF)
 option(AARE_CUSTOM_ASSERT "Use custom assert" OFF)
 option(
-  AARE_INSTALL_PYTHONEXT
-  "Install the python extension in the install tree under CMAKE_INSTALL_PREFIX/aare/"
-  OFF)
+    AARE_INSTALL_PYTHONEXT
+    "Install the python extension in the install tree under CMAKE_INSTALL_PREFIX/aare/"
+    OFF
+)
 option(AARE_ASAN "Enable AddressSanitizer" OFF)
 option(
-  AARE_TUNE_LOCAL
-  "Optimize for the building machine's CPU (-march=native -mtune=native). Not portable, the resulting binaries might not run on other machines."
-  OFF)
+    AARE_TUNE_LOCAL
+    "Optimize for the building machine's CPU (-march=native -mtune=native). Not portable, the resulting binaries might not run on other machines."
+    OFF
+)
 
 # Configure which of the dependencies to build from source with FetchContent
 # (ON) and which to look for with find_package (OFF). The sources come from the
@@ -73,224 +79,232 @@ option(AARE_FETCH_FMT "Build fmt from source with FetchContent" ON)
 option(AARE_FETCH_PYBIND11 "Build pybind11 from source with FetchContent" ON)
 option(AARE_FETCH_CATCH "Build catch2 from source with FetchContent" ON)
 option(AARE_FETCH_JSON "Use nlohmann::json from source with FetchContent" ON)
-option(AARE_FETCH_BENCHMARK
-       "Build Google Benchmark from source with FetchContent" ON)
 option(
-  AARE_FETCH_FROM_GITHUB
-  "Download the sources of fetched dependencies from GitHub instead of using the archives in libs/"
-  OFF)
+    AARE_FETCH_BENCHMARK
+    "Build Google Benchmark from source with FetchContent"
+    ON
+)
 option(
-  AARE_ZMQ
-  "Fetch or find ZeroMQ. Nothing uses it yet; kept for upcoming streaming support"
-  OFF)
+    AARE_FETCH_FROM_GITHUB
+    "Download the sources of fetched dependencies from GitHub instead of using the archives in libs/"
+    OFF
+)
+option(
+    AARE_ZMQ
+    "Fetch or find ZeroMQ. Nothing uses it yet; kept for upcoming streaming support"
+    OFF
+)
 option(AARE_FETCH_ZMQ "Use FetchContent to download libzmq" ON)
 option(AARE_FETCH_MINUIT2 "Build Minuit2 from source with FetchContent" ON)
 
-option(AARE_WARNINGS_AS_ERRORS "Treat warnings as errors during compilation"
-       OFF)
+option(
+    AARE_WARNINGS_AS_ERRORS
+    "Treat warnings as errors during compilation"
+    OFF
+)
 
 # Convenience option to use system libraries only (no FetchContent)
 option(AARE_SYSTEM_LIBRARIES "Use system libraries" OFF)
 if(AARE_SYSTEM_LIBRARIES)
-  message(STATUS "Build using system libraries")
-  set(AARE_FETCH_FMT
-      OFF
-      CACHE BOOL "Disabled FetchContent for FMT" FORCE)
-  set(AARE_FETCH_PYBIND11
-      OFF
-      CACHE BOOL "Disabled FetchContent for pybind11" FORCE)
-  set(AARE_FETCH_CATCH
-      OFF
-      CACHE BOOL "Disabled FetchContent for catch2" FORCE)
-  set(AARE_FETCH_JSON
-      OFF
-      CACHE BOOL "Disabled FetchContent for nlohmann::json" FORCE)
-  set(AARE_FETCH_ZMQ
-      OFF
-      CACHE BOOL "Disabled FetchContent for libzmq" FORCE)
-  # Minuit2 and Google Benchmark are still built from source when setting
-  # AARE_SYSTEM_LIBRARIES: Minuit2 is not available on conda-forge and benchmark
-  # is not in the development environment
+    message(STATUS "Build using system libraries")
+    set(AARE_FETCH_FMT OFF CACHE BOOL "Disabled FetchContent for FMT" FORCE)
+    set(AARE_FETCH_PYBIND11
+        OFF
+        CACHE BOOL
+        "Disabled FetchContent for pybind11"
+        FORCE
+    )
+    set(AARE_FETCH_CATCH
+        OFF
+        CACHE BOOL
+        "Disabled FetchContent for catch2"
+        FORCE
+    )
+    set(AARE_FETCH_JSON
+        OFF
+        CACHE BOOL
+        "Disabled FetchContent for nlohmann::json"
+        FORCE
+    )
+    set(AARE_FETCH_ZMQ OFF CACHE BOOL "Disabled FetchContent for libzmq" FORCE)
+    # Minuit2 and Google Benchmark are still built from source when setting
+    # AARE_SYSTEM_LIBRARIES: Minuit2 is not available on conda-forge and benchmark
+    # is not in the development environment
 endif()
 
 if(AARE_BENCHMARKS)
-  add_subdirectory(benchmarks)
+    add_subdirectory(benchmarks)
 endif()
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if(AARE_FETCH_MINUIT2)
-  # We are building Minuit2 from sources.
+    # We are building Minuit2 from sources.
 
-  aare_declare_dependency(
-    Minuit2
-    # https://github.com/GooFit/Minuit2/archive/refs/tags/v6-40-02.tar.gz
-    ARCHIVE Minuit2-6-40-02.tar.gz
-    SHA256 72049214d0c6cdc5389ab7d8acf474638b68eaa1e66dd01389b5e7d70657fef8
-    GITHUB GIT_REPOSITORY https://github.com/GooFit/Minuit2.git
-           GIT_TAG v6-40-02
-           GIT_SHALLOW TRUE
-           UPDATE_DISCONNECTED 1)
-  # Disable Minuit2 extras we don't need
-  set(minuit2_mpi
-      OFF
-      CACHE BOOL "")
-  set(minuit2_omp
-      OFF
-      CACHE BOOL "")
-  set(BUILD_TESTING
-      OFF
-      CACHE BOOL "")
-  set(MINUIT2_INSTALL
-      OFF
-      CACHE BOOL "")
-  FetchContent_MakeAvailable(Minuit2)
+    aare_declare_dependency(
+        Minuit2
+        # https://github.com/GooFit/Minuit2/archive/refs/tags/v6-40-02.tar.gz
+        ARCHIVE Minuit2-6-40-02.tar.gz
+        SHA256 72049214d0c6cdc5389ab7d8acf474638b68eaa1e66dd01389b5e7d70657fef8
+        GITHUB
+            GIT_REPOSITORY
+            https://github.com/GooFit/Minuit2.git
+            GIT_TAG
+            v6-40-02
+            GIT_SHALLOW
+            TRUE
+            UPDATE_DISCONNECTED
+            1
+    )
+    # Disable Minuit2 extras we don't need
+    set(minuit2_mpi OFF CACHE BOOL "")
+    set(minuit2_omp OFF CACHE BOOL "")
+    set(BUILD_TESTING OFF CACHE BOOL "")
+    set(MINUIT2_INSTALL OFF CACHE BOOL "")
+    FetchContent_MakeAvailable(Minuit2)
 
-  set_property(TARGET Minuit2Math PROPERTY POSITION_INDEPENDENT_CODE ON)
-  # Minuit2 is ~60 small files; compiling them in batches is several times
-  # faster
-  set_target_properties(Minuit2 Minuit2Math
-                        PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 16)
-  set_property(TARGET Minuit2 PROPERTY POSITION_INDEPENDENT_CODE ON)
+    set_property(TARGET Minuit2Math PROPERTY POSITION_INDEPENDENT_CODE ON)
+    # Minuit2 is ~60 small files; compiling them in batches is several times
+    # faster
+    set_target_properties(
+        Minuit2
+        Minuit2Math
+        PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 16
+    )
+    set_property(TARGET Minuit2 PROPERTY POSITION_INDEPENDENT_CODE ON)
 
-  add_library(aare::Minuit2 ALIAS Minuit2)
+    add_library(aare::Minuit2 ALIAS Minuit2)
 else()
-  find_package(Minuit2 CONFIG QUIET)
-  if(Minuit2_FOUND)
-    add_library(aare::Minuit2 ALIAS Minuit2::Minuit2)
-  else()
-    message(
-      STATUS
-        "Stand alone Minuit2 not found. Trying to find it as a part of ROOT")
-    find_package(
-      ROOT
-      COMPONENTS Minuit2
-      REQUIRED)
-    add_library(aare::Minuit2 ALIAS ROOT::Minuit2)
-    message(STATUS "Found Minuit2 as a part of ROOT: ${ROOT_DIR}")
-  endif()
+    find_package(Minuit2 CONFIG QUIET)
+    if(Minuit2_FOUND)
+        add_library(aare::Minuit2 ALIAS Minuit2::Minuit2)
+    else()
+        message(
+            STATUS
+            "Stand alone Minuit2 not found. Trying to find it as a part of ROOT"
+        )
+        find_package(ROOT COMPONENTS Minuit2 REQUIRED)
+        add_library(aare::Minuit2 ALIAS ROOT::Minuit2)
+        message(STATUS "Found Minuit2 as a part of ROOT: ${ROOT_DIR}")
+    endif()
 endif()
 
 # ZeroMQ is not linked anywhere at the moment, so it is only fetched and
 # configured on request (saves ~8 s per configure and a 25 MB clone). Enable it
 # with -DAARE_ZMQ=ON and link aare::zmq where it is needed.
 if(AARE_ZMQ)
-  if(AARE_FETCH_ZMQ)
-    # Fetchcontent_Declare is deprecated need to find a way to update this for
-    # now setting the policy to old is enough
-    if(${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.30")
-      cmake_policy(SET CMP0169 OLD)
-    endif()
-    set(ZMQ_PATCH_COMMAND
-        git apply
-        ${CMAKE_CURRENT_SOURCE_DIR}/patches/libzmq_cmake_version.patch)
-    FetchContent_Declare(
-      libzmq
-      GIT_REPOSITORY https://github.com/zeromq/libzmq.git
-      GIT_TAG v4.3.5
-      GIT_SHALLOW TRUE
-      PATCH_COMMAND ${ZMQ_PATCH_COMMAND}
-      UPDATE_DISCONNECTED 1)
-    # Disable unwanted options from libzmq
-    set(BUILD_TESTS
-        OFF
-        CACHE BOOL "Switch off libzmq test build")
-    set(BUILD_SHARED
-        OFF
-        CACHE BOOL "Switch off libzmq shared libs")
-    set(WITH_PERF_TOOL
-        OFF
-        CACHE BOOL "")
-    set(ENABLE_CPACK
-        OFF
-        CACHE BOOL "")
-    set(ENABLE_CLANG
-        OFF
-        CACHE BOOL "")
-    set(ENABLE_CURVE
-        OFF
-        CACHE BOOL "")
-    set(ENABLE_DRAFTS
-        OFF
-        CACHE BOOL "")
-
-    # TODO! Verify that this is what we want to do in aare Using GetProperties
-    # and Populate to be able to exclude zmq from install (not possible with
-    # FetchContent_MakeAvailable(libzmq))
-    FetchContent_GetProperties(libzmq)
-    if(NOT libzmq_POPULATED)
-      FetchContent_Populate(libzmq)
-      add_subdirectory(${libzmq_SOURCE_DIR} ${libzmq_BINARY_DIR}
-                       EXCLUDE_FROM_ALL)
-      # libzmq compiles its sources into the OBJECT library "objects" (on
-      # Windows directly into libzmq-static); batch them like Minuit2
-      foreach(_zmq_target objects libzmq-static)
-        if(TARGET ${_zmq_target})
-          set_target_properties(
-            ${_zmq_target} PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 16)
+    if(AARE_FETCH_ZMQ)
+        # Fetchcontent_Declare is deprecated need to find a way to update this for
+        # now setting the policy to old is enough
+        if(${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.30")
+            cmake_policy(SET CMP0169 OLD)
         endif()
-      endforeach()
+        set(ZMQ_PATCH_COMMAND
+            git
+            apply
+            ${CMAKE_CURRENT_SOURCE_DIR}/patches/libzmq_cmake_version.patch
+        )
+        FetchContent_Declare(
+            libzmq
+            GIT_REPOSITORY https://github.com/zeromq/libzmq.git
+            GIT_TAG v4.3.5
+            GIT_SHALLOW TRUE
+            PATCH_COMMAND ${ZMQ_PATCH_COMMAND}
+            UPDATE_DISCONNECTED 1
+        )
+        # Disable unwanted options from libzmq
+        set(BUILD_TESTS OFF CACHE BOOL "Switch off libzmq test build")
+        set(BUILD_SHARED OFF CACHE BOOL "Switch off libzmq shared libs")
+        set(WITH_PERF_TOOL OFF CACHE BOOL "")
+        set(ENABLE_CPACK OFF CACHE BOOL "")
+        set(ENABLE_CLANG OFF CACHE BOOL "")
+        set(ENABLE_CURVE OFF CACHE BOOL "")
+        set(ENABLE_DRAFTS OFF CACHE BOOL "")
+
+        # TODO! Verify that this is what we want to do in aare Using GetProperties
+        # and Populate to be able to exclude zmq from install (not possible with
+        # FetchContent_MakeAvailable(libzmq))
+        FetchContent_GetProperties(libzmq)
+        if(NOT libzmq_POPULATED)
+            FetchContent_Populate(libzmq)
+            add_subdirectory(
+                ${libzmq_SOURCE_DIR}
+                ${libzmq_BINARY_DIR}
+                EXCLUDE_FROM_ALL
+            )
+            # libzmq compiles its sources into the OBJECT library "objects" (on
+            # Windows directly into libzmq-static); batch them like Minuit2
+            foreach(_zmq_target objects libzmq-static)
+                if(TARGET ${_zmq_target})
+                    set_target_properties(
+                        ${_zmq_target}
+                        PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 16
+                    )
+                endif()
+            endforeach()
+        endif()
+    else()
+        find_package(ZeroMQ 4 REQUIRED)
     endif()
-  else()
-    find_package(ZeroMQ 4 REQUIRED)
-  endif()
-  if(TARGET libzmq-static)
-    add_library(aare::zmq ALIAS libzmq-static)
-  else()
-    add_library(aare::zmq ALIAS libzmq)
-  endif()
-  message(STATUS "ZeroMQ enabled (AARE_ZMQ=ON), link aare::zmq to use it")
+    if(TARGET libzmq-static)
+        add_library(aare::zmq ALIAS libzmq-static)
+    else()
+        add_library(aare::zmq ALIAS libzmq)
+    endif()
+    message(STATUS "ZeroMQ enabled (AARE_ZMQ=ON), link aare::zmq to use it")
 endif()
 
 if(AARE_FETCH_FMT)
-  set(FMT_TEST
-      OFF
-      CACHE INTERNAL "disabling fmt tests")
-  aare_declare_dependency(
-    fmt
-    # https://github.com/fmtlib/fmt/archive/refs/tags/12.1.0.tar.gz
-    ARCHIVE fmt-12.1.0.tar.gz
-    SHA256 ea7de4299689e12b6dddd392f9896f08fb0777ac7168897a244a6d6085043fea
-    GITHUB GIT_REPOSITORY https://github.com/fmtlib/fmt.git
-           GIT_TAG 12.1.0
-           GIT_SHALLOW TRUE
-           GIT_PROGRESS TRUE
-           USES_TERMINAL_DOWNLOAD TRUE)
-  set(FMT_INSTALL
-      ON
-      CACHE BOOL "")
-  FetchContent_MakeAvailable(fmt)
-  set_property(TARGET fmt PROPERTY POSITION_INDEPENDENT_CODE ON)
-  if(MSVC)
-    # fmt 12.1.0 calls std::isalpha only to check that ADL finds it and drops
-    # the result, which MSVC's standard library marks [[nodiscard]]
-    target_compile_options(fmt PRIVATE /wd4834)
-  endif()
+    set(FMT_TEST OFF CACHE INTERNAL "disabling fmt tests")
+    aare_declare_dependency(
+        fmt
+        # https://github.com/fmtlib/fmt/archive/refs/tags/12.1.0.tar.gz
+        ARCHIVE fmt-12.1.0.tar.gz
+        SHA256 ea7de4299689e12b6dddd392f9896f08fb0777ac7168897a244a6d6085043fea
+        GITHUB
+            GIT_REPOSITORY
+            https://github.com/fmtlib/fmt.git
+            GIT_TAG
+            12.1.0
+            GIT_SHALLOW
+            TRUE
+            GIT_PROGRESS
+            TRUE
+            USES_TERMINAL_DOWNLOAD
+            TRUE
+    )
+    set(FMT_INSTALL ON CACHE BOOL "")
+    FetchContent_MakeAvailable(fmt)
+    set_property(TARGET fmt PROPERTY POSITION_INDEPENDENT_CODE ON)
+    if(MSVC)
+        # fmt 12.1.0 calls std::isalpha only to check that ADL finds it and drops
+        # the result, which MSVC's standard library marks [[nodiscard]]
+        target_compile_options(fmt PRIVATE /wd4834)
+    endif()
 else()
-  find_package(fmt 8 REQUIRED)
+    find_package(fmt 8 REQUIRED)
 endif()
 
 if(AARE_FETCH_JSON)
-  aare_declare_dependency(
-    json
-    ARCHIVE json-3.11.3.tar.xz
-    SHA256 d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
-    GITHUB
-      URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
-  )
-  set(JSON_Install
-      ON
-      CACHE BOOL "")
-  FetchContent_MakeAvailable(json)
+    aare_declare_dependency(
+        json
+        ARCHIVE json-3.11.3.tar.xz
+        SHA256 d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+        GITHUB
+            URL
+            https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+    )
+    set(JSON_Install ON CACHE BOOL "")
+    FetchContent_MakeAvailable(json)
 else()
-  find_package(nlohmann_json 3.11.3 REQUIRED)
+    find_package(nlohmann_json 3.11.3 REQUIRED)
 endif()
 
 include(GNUInstallDirs)
 
 # If conda build, always set lib dir to 'lib'
 if($ENV{CONDA_BUILD})
-  set(CMAKE_INSTALL_LIBDIR "lib")
+    set(CMAKE_INSTALL_LIBDIR "lib")
 endif()
 
 # Set lower / upper case project names
@@ -306,7 +320,7 @@ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake" ${CMAKE_MODULE_PATH})
 # Check if project is being used directly or via add_subdirectory
 set(AARE_MASTER_PROJECT OFF)
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
-  set(AARE_MASTER_PROJECT ON)
+    set(AARE_MASTER_PROJECT ON)
 endif()
 
 add_library(aare_compiler_flags INTERFACE)
@@ -316,102 +330,116 @@ target_compile_features(aare_compiler_flags INTERFACE cxx_std_17)
 # MSVC specific #
 # ##############################################################################
 if(MSVC)
-  # CMake sets the per-configuration optimisation, debug-info and
-  # runtime-library flags itself, so only warnings and conformance here.
-  target_compile_options(
-    aare_compiler_flags
-    INTERFACE /W4 # -Wall -Wextra
-              /permissive- # standard conformance, like CMAKE_CXX_EXTENSIONS OFF
-              /utf-8 # sources are UTF-8
-              /we4715 # not all control paths return a value, like
-                      # -Werror=return-type
-              /wd4244 # narrowing conversions: -Wconversion is not enabled
-              /wd4267 # on gcc/clang either
-              /wd4068 # unknown pragma: the GCC diagnostic pragmas
-              /wd4324 # structure padded due to alignas: intended
-  )
-  target_compile_definitions(aare_compiler_flags
-                             INTERFACE _CRT_SECURE_NO_WARNINGS)
+    # CMake sets the per-configuration optimisation, debug-info and
+    # runtime-library flags itself, so only warnings and conformance here.
+    target_compile_options(
+        aare_compiler_flags
+        INTERFACE
+            /W4 # -Wall -Wextra
+            /permissive- # standard conformance, like CMAKE_CXX_EXTENSIONS OFF
+            /utf-8 # sources are UTF-8
+            /we4715 # not all control paths return a value, like
+            # -Werror=return-type
+            /wd4244 # narrowing conversions: -Wconversion is not enabled
+            /wd4267 # on gcc/clang either
+            /wd4068 # unknown pragma: the GCC diagnostic pragmas
+            /wd4324 # structure padded due to alignas: intended
+    )
+    target_compile_definitions(
+        aare_compiler_flags
+        INTERFACE _CRT_SECURE_NO_WARNINGS
+    )
 
-  if(AARE_WARNINGS_AS_ERRORS)
-    target_compile_options(aare_compiler_flags INTERFACE /WX)
-  endif()
+    if(AARE_WARNINGS_AS_ERRORS)
+        target_compile_options(aare_compiler_flags INTERFACE /WX)
+    endif()
 
-  if(AARE_ASAN)
-    message(WARNING "AARE_ASAN is not supported with MSVC. Ignoring.")
-  endif()
+    if(AARE_ASAN)
+        message(WARNING "AARE_ASAN is not supported with MSVC. Ignoring.")
+    endif()
 
 else()
-  # ############################################################################
-  # GCC/Clang specific #
-  # ############################################################################
+    # ############################################################################
+    # GCC/Clang specific #
+    # ############################################################################
 
-  if(CMAKE_BUILD_TYPE STREQUAL "Release")
-    message(STATUS "Release build")
-    target_compile_options(aare_compiler_flags INTERFACE -O3)
-  else()
-    message(STATUS "Debug build")
-  endif()
-
-  # Common flags for GCC and Clang
-  target_compile_options(
-    aare_compiler_flags
-    INTERFACE -Wall
-              -Wextra
-              -pedantic
-              -Wshadow
-              -Wold-style-cast
-              -Wnon-virtual-dtor
-              -Woverloaded-virtual
-              -Wdouble-promotion
-              -Wformat=2
-              -Wredundant-decls
-              -Wvla
-              -Wdouble-promotion
-              -Werror=return-type # important can cause segfault in optimzed
-                                  # builds
-  )
-
-  if(AARE_WARNINGS_AS_ERRORS)
-    target_compile_options(aare_compiler_flags INTERFACE -Werror)
-  endif()
-
-  if(AARE_TUNE_LOCAL)
-    include(CheckCXXCompilerFlag)
-    check_cxx_compiler_flag("-march=native" AARE_HAS_MARCH_NATIVE)
-    check_cxx_compiler_flag("-mtune=native" AARE_HAS_MTUNE_NATIVE)
-    if(AARE_HAS_MARCH_NATIVE AND AARE_HAS_MTUNE_NATIVE)
-      message(STATUS "Tuning for the local CPU: -march=native -mtune=native")
-      target_compile_options(aare_compiler_flags INTERFACE -march=native
-                                                           -mtune=native)
+    if(CMAKE_BUILD_TYPE STREQUAL "Release")
+        message(STATUS "Release build")
+        target_compile_options(aare_compiler_flags INTERFACE -O3)
     else()
-      message(
-        WARNING
-          "AARE_TUNE_LOCAL requested but the compiler does not support -march=native/-mtune=native. Ignoring."
-      )
+        message(STATUS "Debug build")
     endif()
-  endif()
 
-  if(AARE_ASAN)
-    message(STATUS "AddressSanitizer enabled")
+    # Common flags for GCC and Clang
     target_compile_options(
-      aare_compiler_flags INTERFACE -fsanitize=address,undefined,pointer-compare
-                                    -fno-omit-frame-pointer)
-    target_link_libraries(
-      aare_compiler_flags INTERFACE -fsanitize=address,undefined,pointer-compare
-                                    -fno-omit-frame-pointer)
-  endif()
+        aare_compiler_flags
+        INTERFACE
+            -Wall
+            -Wextra
+            -pedantic
+            -Wshadow
+            -Wold-style-cast
+            -Wnon-virtual-dtor
+            -Woverloaded-virtual
+            -Wdouble-promotion
+            -Wformat=2
+            -Wredundant-decls
+            -Wvla
+            -Wdouble-promotion
+            -Werror=return-type # important can cause segfault in optimzed
+        # builds
+    )
 
+    if(AARE_WARNINGS_AS_ERRORS)
+        target_compile_options(aare_compiler_flags INTERFACE -Werror)
+    endif()
+
+    if(AARE_TUNE_LOCAL)
+        include(CheckCXXCompilerFlag)
+        check_cxx_compiler_flag("-march=native" AARE_HAS_MARCH_NATIVE)
+        check_cxx_compiler_flag("-mtune=native" AARE_HAS_MTUNE_NATIVE)
+        if(AARE_HAS_MARCH_NATIVE AND AARE_HAS_MTUNE_NATIVE)
+            message(
+                STATUS
+                "Tuning for the local CPU: -march=native -mtune=native"
+            )
+            target_compile_options(
+                aare_compiler_flags
+                INTERFACE -march=native -mtune=native
+            )
+        else()
+            message(
+                WARNING
+                "AARE_TUNE_LOCAL requested but the compiler does not support -march=native/-mtune=native. Ignoring."
+            )
+        endif()
+    endif()
+
+    if(AARE_ASAN)
+        message(STATUS "AddressSanitizer enabled")
+        target_compile_options(
+            aare_compiler_flags
+            INTERFACE
+                -fsanitize=address,undefined,pointer-compare
+                -fno-omit-frame-pointer
+        )
+        target_link_libraries(
+            aare_compiler_flags
+            INTERFACE
+                -fsanitize=address,undefined,pointer-compare
+                -fno-omit-frame-pointer
+        )
+    endif()
 endif() # GCC/Clang specific
 
 if(AARE_PYTHON_BINDINGS)
-  add_subdirectory(python)
+    add_subdirectory(python)
 endif()
 
 if(AARE_TESTS)
-  enable_testing()
-  add_subdirectory(tests)
-  target_compile_definitions(tests PRIVATE AARE_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+    target_compile_definitions(tests PRIVATE AARE_TESTS)
 endif()
 
 # ------------------------------------------------------------------------------MAIN
@@ -472,7 +500,8 @@ set(PUBLICHEADERS
     include/aare/utils/task.hpp
     include/aare/utils/ifstream_helpers.hpp
     include/aare/utils/math_helpers.hpp
-    include/aare/utils/RingBufferPool.hpp)
+    include/aare/utils/RingBufferPool.hpp
+)
 
 set(SourceFiles
     ${CMAKE_CURRENT_SOURCE_DIR}/src/calibration.cpp
@@ -504,111 +533,127 @@ set(SourceFiles
     ${CMAKE_CURRENT_SOURCE_DIR}/src/StrixelPixelRemapping/StrixelPixelRemapFormat.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/to_string.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/task.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/ifstream_helpers.cpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/ifstream_helpers.cpp
+)
 
 add_library(aare_core STATIC ${SourceFiles} ${PUBLICHEADERS})
 # State files record the version that wrote them
 set_source_files_properties(
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/StateFile.cpp
-  PROPERTIES COMPILE_DEFINITIONS "AARE_VERSION=\"${PROJECT_VERSION}\"")
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/StateFile.cpp
+    PROPERTIES COMPILE_DEFINITIONS "AARE_VERSION=\"${PROJECT_VERSION}\""
+)
 target_include_directories(
-  aare_core PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-                   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+    aare_core
+    PUBLIC
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+        "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+)
 
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
 target_link_libraries(
-  aare_core
-  PUBLIC fmt::fmt nlohmann_json::nlohmann_json ${STD_FS_LIB} # from
-                                                             # helpers.cmake
-  PRIVATE aare_compiler_flags Threads::Threads $<BUILD_INTERFACE:aare::Minuit2>)
+    aare_core
+    PUBLIC fmt::fmt nlohmann_json::nlohmann_json ${STD_FS_LIB} # from
+    # helpers.cmake
+    PRIVATE
+        aare_compiler_flags
+        Threads::Threads
+        $<BUILD_INTERFACE:aare::Minuit2>
+)
 
 target_include_directories(
-  aare_core SYSTEM
-  PRIVATE $<TARGET_PROPERTY:aare::Minuit2,INTERFACE_INCLUDE_DIRECTORIES>)
+    aare_core
+    SYSTEM
+    PRIVATE $<TARGET_PROPERTY:aare::Minuit2,INTERFACE_INCLUDE_DIRECTORIES>
+)
 
 set_property(TARGET aare_core PROPERTY POSITION_INDEPENDENT_CODE ON)
 
 if(AARE_TESTS)
-  target_compile_definitions(aare_core PRIVATE AARE_TESTS)
+    target_compile_definitions(aare_core PRIVATE AARE_TESTS)
 endif()
 if(AARE_VERBOSE)
-  target_compile_definitions(aare_core PUBLIC AARE_VERBOSE)
-  target_compile_definitions(aare_core PUBLIC AARE_LOG_LEVEL=aare::logDEBUG)
+    target_compile_definitions(aare_core PUBLIC AARE_VERBOSE)
+    target_compile_definitions(aare_core PUBLIC AARE_LOG_LEVEL=aare::logDEBUG)
 else()
-  target_compile_definitions(aare_core PUBLIC AARE_LOG_LEVEL=aare::logWARNING)
+    target_compile_definitions(aare_core PUBLIC AARE_LOG_LEVEL=aare::logWARNING)
 endif()
 
 if(AARE_CUSTOM_ASSERT)
-  target_compile_definitions(aare_core PUBLIC AARE_CUSTOM_ASSERT)
+    target_compile_definitions(aare_core PUBLIC AARE_CUSTOM_ASSERT)
 endif()
 
-set_target_properties(aare_core PROPERTIES ARCHIVE_OUTPUT_DIRECTORY
-                                           ${CMAKE_BINARY_DIR})
+set_target_properties(
+    aare_core
+    PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
+)
 
 if(AARE_TESTS)
-  set(TestSources
-      ${CMAKE_CURRENT_SOURCE_DIR}/tests/raw_file_helpers.hpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/tests/jungfrau_file_helpers.hpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/algorithm.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/calibration.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/defs.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/decode.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/Dtype.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/FilePtr.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/fit/Fit.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/Frame.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/DetectorGeometry.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/DataSetAggregation.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/GapPixels.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/Interpolation.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/RawMasterFile.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/NDArray.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/NDView.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/ClusterFinder.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/ClusterVector.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/Cluster.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/CalculateEta.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/ClusterFile.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/ClusterFileSink.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/ClusterFinderMT.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/ProducerConsumerQueue.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/Pedestal.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/FastPedestal.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/Histogram.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/PixelHistogramImpl.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/PixelHistogram.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/PedestalTrackingPixelHistogram.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/JungfrauDataFile.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/logger.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/MultiThreadedFileReader.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/NumpyFile.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/NumpyHelpers.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/RawFile.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/RawSubFile.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/ROI.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/StateFile.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/StrixelPixelRemapping/InclusiveROI.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/StrixelPixelRemapping/StrixelPixelRemapAlgorithm.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/task.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/VarClusterFinder.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/RingBufferPool.test.cpp
-      ${CMAKE_CURRENT_SOURCE_DIR}/src/to_string.test.cpp)
-  target_sources(tests PRIVATE ${TestSources})
+    set(TestSources
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/raw_file_helpers.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/jungfrau_file_helpers.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/algorithm.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/calibration.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/defs.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/decode.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Dtype.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/FilePtr.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/fit/Fit.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Frame.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/DetectorGeometry.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/DataSetAggregation.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/GapPixels.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Interpolation.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/RawMasterFile.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/NDArray.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/NDView.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/ClusterFinder.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/ClusterVector.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Cluster.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/CalculateEta.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/ClusterFile.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/ClusterFileSink.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/ClusterFinderMT.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/ProducerConsumerQueue.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Pedestal.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/FastPedestal.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/Histogram.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/PixelHistogramImpl.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/PixelHistogram.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/hist/PedestalTrackingPixelHistogram.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/JungfrauDataFile.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/logger.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/MultiThreadedFileReader.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/NumpyFile.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/NumpyHelpers.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/RawFile.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/RawSubFile.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/ROI.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/StateFile.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/StrixelPixelRemapping/InclusiveROI.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/StrixelPixelRemapping/StrixelPixelRemapAlgorithm.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/task.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/VarClusterFinder.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/RingBufferPool.test.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/to_string.test.cpp
+    )
+    target_sources(tests PRIVATE ${TestSources})
 endif()
 
 if(AARE_MASTER_PROJECT)
-  install(
-    TARGETS aare_core aare_compiler_flags
-    EXPORT "${TARGETS_EXPORT_NAME}"
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-  install(
-    DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include/aare/
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/aare
-    FILES_MATCHING
-    PATTERN "*.hpp")
+    install(
+        TARGETS aare_core aare_compiler_flags
+        EXPORT "${TARGETS_EXPORT_NAME}"
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    )
+    install(
+        DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include/aare/
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/aare
+        FILES_MATCHING
+        PATTERN "*.hpp"
+    )
 endif()
 
 set(CMAKE_INSTALL_RPATH $ORIGIN)
@@ -621,53 +666,56 @@ set(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
 # $<INSTALL_INTERFACE:include> )
 
 if(AARE_EXAMPLES)
-  enable_testing()
-  add_subdirectory(examples)
+    enable_testing()
+    add_subdirectory(examples)
 endif()
 
 if(AARE_DOCS)
-  add_subdirectory(docs)
+    add_subdirectory(docs)
 endif()
 
 # custom target to run check formatting with clang-format
 add_custom_target(
-  check-format
-  COMMAND
-    bash -c
-    [=[ find \( -name "*.cpp" -o -name "*.hpp" \) -not -path "./build/*" | xargs -I {} -n 1 -P 10 bash -c "clang-format -Werror -style=\"file:.clang-format\" {} | diff {} -" ]=]
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  COMMENT "Checking code formatting with clang-format"
-  VERBATIM)
+    check-format
+    COMMAND
+        bash -c
+        [=[ find \( -name "*.cpp" -o -name "*.hpp" \) -not -path "./build/*" | xargs -I {} -n 1 -P 10 bash -c "clang-format -Werror -style=\"file:.clang-format\" {} | diff {} -" ]=]
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMENT "Checking code formatting with clang-format"
+    VERBATIM
+)
 
 add_custom_target(
-  format-files
-  COMMAND
-    bash -c
-    [=[ find \( -name "*.cpp" -o -name "*.hpp" \) -not -path "./build/*" | xargs -I {} -n 1 -P 10 bash -c "clang-format -i -style=\"file:.clang-format\" {}" ]=]
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  COMMENT "Formatting with clang-format"
-  VERBATIM)
+    format-files
+    COMMAND
+        bash -c
+        [=[ find \( -name "*.cpp" -o -name "*.hpp" \) -not -path "./build/*" | xargs -I {} -n 1 -P 10 bash -c "clang-format -i -style=\"file:.clang-format\" {}" ]=]
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMENT "Formatting with clang-format"
+    VERBATIM
+)
 
 if(AARE_IN_GITHUB_ACTIONS)
-  message(STATUS "Running in Github Actions")
-  set(CLANG_TIDY_COMMAND "clang-tidy-17")
+    message(STATUS "Running in Github Actions")
+    set(CLANG_TIDY_COMMAND "clang-tidy-17")
 else()
-  set(CLANG_TIDY_COMMAND "clang-tidy")
+    set(CLANG_TIDY_COMMAND "clang-tidy")
 endif()
 
 add_custom_target(
-  clang-tidy
-  COMMAND
-    find -path "./src/*" -not -path "./src/python/*" -not -name "*.test.cpp"
-    -not -name "CircularFifo.hpp" -not -name "ProducerConsumerQueue.hpp" -not
-    -name "VariableSizeClusterFinder.hpp" | xargs -I {} -n 1 -P 10 bash -c
-    "${CLANG_TIDY_COMMAND} --config-file=.clang-tidy -p build {}"
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  COMMENT "linting with clang-tidy"
-  VERBATIM)
+    clang-tidy
+    COMMAND
+        find -path "./src/*" -not -path "./src/python/*" -not -name "*.test.cpp"
+        -not -name "CircularFifo.hpp" -not -name "ProducerConsumerQueue.hpp"
+        -not -name "VariableSizeClusterFinder.hpp" | xargs -I {} -n 1 -P 10 bash
+        -c "${CLANG_TIDY_COMMAND} --config-file=.clang-tidy -p build {}"
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMENT "linting with clang-tidy"
+    VERBATIM
+)
 
 if(AARE_MASTER_PROJECT)
-  set(CMAKE_INSTALL_DIR "share/cmake/${PROJECT_NAME}")
-  set(PROJECT_LIBRARIES aare-core aare-compiler-flags)
-  include(cmake/package_config.cmake)
+    set(CMAKE_INSTALL_DIR "share/cmake/${PROJECT_NAME}")
+    set(PROJECT_LIBRARIES aare-core aare-compiler-flags)
+    include(cmake/package_config.cmake)
 endif()
