@@ -19,11 +19,14 @@ find_dependency(fmt)
 find_dependency(nlohmann_json)
 
 # Add optional dependencies here
-if (SLS_USE_HDF5)
+if(SLS_USE_HDF5)
     find_dependency(HDF5)
-endif ()
+endif()
 
-set_and_check(@PROJECT_NAME_UPPER@_CMAKE_INCLUDE_DIRS "@PACKAGE_CMAKE_INSTALL_DIR@")
+set_and_check(
+    @PROJECT_NAME_UPPER@_CMAKE_INCLUDE_DIRS
+    "@PACKAGE_CMAKE_INSTALL_DIR@"
+)
 
 include("${CMAKE_CURRENT_LIST_DIR}/@TARGETS_EXPORT_NAME@.cmake")
 check_required_components("@PROJECT_NAME@")
