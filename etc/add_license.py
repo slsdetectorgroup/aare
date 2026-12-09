@@ -58,11 +58,6 @@ def process_file(filepath: Path) -> bool:
         if lines[0].startswith("#!"):
             insert_index = 1
 
-    # cmake-format merges consecutive comment lines into one paragraph
-    if any(fnmatch.fnmatch(filename, p) for p in CMAKE_PATTERNS):
-        if len(lines) > insert_index and lines[insert_index].startswith("#"):
-            lines.insert(insert_index, "\n")
-
     lines.insert(insert_index, license_line)
 
     try:

@@ -371,7 +371,7 @@ PYTHONPATH="$PWD/build" python -m pytest python/tests --with-data
 
 The project uses pre-commit. Install the git hook once per clone with
 `pre-commit install` so it runs on every commit. The hooks in
-`.pre-commit-config.yaml` are clang-format on C++, cmake-format on CMake
+`.pre-commit-config.yaml` are clang-format on C++, gersemi on CMake
 files, `typos` on `docs/` (project words are whitelisted in `typos.toml`), and
 basic YAML, TOML, JSON, and large-file checks. CI runs the same hooks on pull
 requests.
@@ -387,7 +387,7 @@ cmake --build build --target clang-tidy       # uses build/compile_commands.json
 ```
 
 C++ formatting follows `.clang-format` (four-space indentation and an 80-column
-limit). CMake files are checked by `cmake-format`. Avoid formatting unrelated
+limit). CMake files are checked by `gersimi`. Avoid formatting unrelated
 code as part of a focused change.
 
 ## Documentation and release notes

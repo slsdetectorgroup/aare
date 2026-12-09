@@ -5,7 +5,7 @@
 set(ExampleNames fit_gaussian)
 
 foreach(name ${ExampleNames})
-  add_executable(example_${name} ${name}.cpp)
-  target_link_libraries(example_${name} PRIVATE aare_core aare_compiler_flags)
-  add_test(NAME example_${name} COMMAND example_${name})
+    add_executable(example_${name} ${name}.cpp)
+    target_link_libraries(example_${name} PRIVATE aare_core aare_compiler_flags)
+    add_test(NAME example_${name} COMMAND example_${name})
 endforeach()
