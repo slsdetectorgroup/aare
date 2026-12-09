@@ -89,6 +89,42 @@ void define_predefinedConfigs(py::module &m) {
     m.attr("Quad_iLGAD") = aare::remap::config::jungfrau::Quad_iLGAD;
     // "Sensor configuration of the 4x4 cm iLGAD sensor with all strixel "
     // "groups";
+
+    // Quad with two iLGAD sensors side by side (2026 layout)
+    m.attr("Quad25_iLGAD_2026_pix") =
+        aare::remap::config::jungfrau::Quad25_iLGAD_2026_pix;
+    m.attr("Quad25_iLGAD_2026_left_bottomhalf") =
+        aare::remap::config::jungfrau::Quad25_iLGAD_2026_left_bottomhalf;
+    m.attr("Quad25_iLGAD_2026_left_tophalf") =
+        aare::remap::config::jungfrau::Quad25_iLGAD_2026_left_tophalf;
+    m.attr("Quad25_iLGAD_2026_right_bottomhalf") =
+        aare::remap::config::jungfrau::Quad25_iLGAD_2026_right_bottomhalf;
+    m.attr("Quad25_iLGAD_2026_right_tophalf") =
+        aare::remap::config::jungfrau::Quad25_iLGAD_2026_right_tophalf;
+    m.attr("Quad25_iLGAD_2026") =
+        aare::remap::config::jungfrau::Quad25_iLGAD_2026;
+    m.attr("Quad25_iLGAD_2026_strixel_gap_rows") =
+        aare::remap::config::jungfrau::Quad25_iLGAD_2026_strixel_gap_rows;
+    m.attr("Quad25_iLGAD_2026_strixel_gap_cols") =
+        aare::remap::config::jungfrau::Quad25_iLGAD_2026_strixel_gap_cols;
+
+    // Quad with two iLGAD sensors side by side, 18.75 um strixels (2026)
+    m.attr("Quad18_iLGAD_2026_pix") =
+        aare::remap::config::jungfrau::Quad18_iLGAD_2026_pix;
+    m.attr("Quad18_iLGAD_2026_left_bottomhalf") =
+        aare::remap::config::jungfrau::Quad18_iLGAD_2026_left_bottomhalf;
+    m.attr("Quad18_iLGAD_2026_left_tophalf") =
+        aare::remap::config::jungfrau::Quad18_iLGAD_2026_left_tophalf;
+    m.attr("Quad18_iLGAD_2026_right_bottomhalf") =
+        aare::remap::config::jungfrau::Quad18_iLGAD_2026_right_bottomhalf;
+    m.attr("Quad18_iLGAD_2026_right_tophalf") =
+        aare::remap::config::jungfrau::Quad18_iLGAD_2026_right_tophalf;
+    m.attr("Quad18_iLGAD_2026") =
+        aare::remap::config::jungfrau::Quad18_iLGAD_2026;
+    m.attr("Quad18_iLGAD_2026_strixel_gap_rows") =
+        aare::remap::config::jungfrau::Quad18_iLGAD_2026_strixel_gap_rows;
+    m.attr("Quad18_iLGAD_2026_strixel_gap_cols") =
+        aare::remap::config::jungfrau::Quad18_iLGAD_2026_strixel_gap_cols;
 }
 
 void define_predefinedStrixelPixelMaps(py::module &m) {
@@ -141,6 +177,49 @@ void define_predefinedStrixelPixelMaps(py::module &m) {
                  aare::remap::defs::BondShift{0, 0},
              R"(
                 Constructor for Jungfrau_iLGAD_Quad_StrixelPixelMap object.
+
+                Parameters
+                ----------
+                bond_shift : BondShift, optional
+                    Bonding shift applied before the configured sensor rotation.
+                    Default is (0, 0).
+            )");
+
+    py::class_<aare::remap::Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap,
+               aare::remap::StrixelPixelMap<4, 1>>(
+        m, "Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap")
+        .def(py::init<const aare::remap::defs::BondShift &>(),
+             py::arg("bond_shift").noconvert() =
+                 aare::remap::defs::BondShift{0, 0},
+             R"(
+                Constructor for Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap object.
+
+                The quad carries two iLGAD sensors side by side (Chip1+Chip5
+                and Chip2+Chip6). The four strixel groups are combined into a
+                single map with 12 invalid strixel rows between the halves of
+                each sensor and 6 invalid strixel columns between the sensors.
+
+                Parameters
+                ----------
+                bond_shift : BondShift, optional
+                    Bonding shift applied before the configured sensor rotation.
+                    Default is (0, 0).
+            )");
+
+    py::class_<aare::remap::Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap,
+               aare::remap::StrixelPixelMap<4, 1>>(
+        m, "Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap")
+        .def(py::init<const aare::remap::defs::BondShift &>(),
+             py::arg("bond_shift").noconvert() =
+                 aare::remap::defs::BondShift{0, 0},
+             R"(
+                Constructor for Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap object.
+
+                Same layout as Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap, but
+                with 18.75 um strixels (multiplicity 4). The four strixel groups
+                are combined into a single map with 16 invalid strixel rows
+                between the halves of each sensor and 4 invalid strixel columns
+                between the sensors.
 
                 Parameters
                 ----------
