@@ -26,9 +26,10 @@
 - Added the Python ``xy`` type with ``row`` and ``col`` fields, enabling access
   to ``RawFile.geometry``, ``RawMasterFile.detector_layout``, and
   ``RawMasterFile.udp_interfaces_per_module``. It unpacks as ``row, col``.
-- Added Windows wheels (``win_amd64``, Python 3.12 to 3.14) to the wheel
+- Added Windows wheels (``win_amd64``, Python 3.12 to 3.15) to the wheel
   build, so releases publish them to PyPI alongside the Linux and macOS
   wheels.
+- Building conda and PyPI packages for Python 3.15.
 - added ``NDView::sub_view(index)`` operator returns a subview at index along dimension 0
 - Added ``GapPixels`` with ``insert_gap_pixels`` and ``gapped_shape`` to
   insert gap pixels into Jungfrau and Eiger images in memory: 2 pixel gaps
