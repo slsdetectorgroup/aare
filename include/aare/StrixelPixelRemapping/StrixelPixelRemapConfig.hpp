@@ -176,9 +176,9 @@ inline constexpr defs::SensorPixelGeometry Quad_iLGAD_pix{512, 512, {9, 9}};
 
 inline constexpr size_t Quad_iLGAD_strixel_gap_rows = 12;
 
-/// @brief Strixel group of 25 µm pitch strixels located on the bottom half of
+/// @brief Strixel group of 25 µm pitch strixels located on the top half of
 /// 4x4 cm iLGAD sensor
-inline constexpr defs::GroupConfig Quad_iLGAD_bottomhalf{
+inline constexpr defs::GroupConfig Quad_iLGAD_tophalf{
     StrxP25, //.strixel
     {defs::ModuloOrdering::Forward},
     // .placement_on_sensor
@@ -187,9 +187,9 @@ inline constexpr defs::GroupConfig Quad_iLGAD_bottomhalf{
      Quad_iLGAD_pix.guardring.y,                                // 9
      (Quad_iLGAD_pix.num_pix_y / 2) - 2}};                      // 254
 
-/// @brief Strixel group of 25 µm pitch strixels located on the top half of 4x4
-/// cm iLGAD sensor
-inline constexpr defs::GroupConfig Quad_iLGAD_tophalf{
+/// @brief Strixel group of 25 µm pitch strixels located on the bottom half of
+/// 4x4 cm iLGAD sensor
+inline constexpr defs::GroupConfig Quad_iLGAD_bottomhalf{
     StrxP25,                         //.strixel =
     {defs::ModuloOrdering::Reverse}, //.routing =
     // .placement_on_sensor

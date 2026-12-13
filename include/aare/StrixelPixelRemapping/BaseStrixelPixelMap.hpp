@@ -181,6 +181,12 @@ template <std::size_t N, std::size_t M = N> class StrixelPixelMap {
         m_group_maps{}; // TODO: do we need to store effective ROI?
     SensorConfig<N> m_sensorconfig{};
 
+    void clear_maps() {
+        for (auto &map : m_group_maps) {
+            map = defs::StrixelGroupToPixelMap{};
+        }
+    }
+
   private:
     SensorModulePlacement m_module_placement{};
     BondShift m_bond_shift{};
@@ -196,6 +202,8 @@ StrixelPixelMap<N, M>::StrixelPixelMap(
 template <std::size_t N, std::size_t M>
 void StrixelPixelMap<N, M>::calculate_map(const ROI &user_roi) {
     m_user_roi = toInclusiveROI(user_roi);
+
+    clear_maps();
 
     for (size_t i = 0; i < N; ++i) {
         m_group_maps[i] = strixel_to_pixel_map(m_sensorconfig.group_configs[i]);

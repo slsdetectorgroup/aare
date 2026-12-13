@@ -251,6 +251,8 @@ class Jungfrau_iLGAD_Quad_StrixelPixelMap
     void calculate_map(const ROI &user_roi) override {
         m_user_roi = toInclusiveROI(user_roi);
 
+        clear_maps();
+
         auto quad_bottom_half =
             strixel_to_pixel_map(m_sensorconfig.group_configs[0]);
         auto quad_top_half =
@@ -306,6 +308,8 @@ class TwoSensorQuadStrixelPixelMap : public StrixelPixelMap<4, 1> {
      */
     void calculate_map(const ROI &user_roi) override {
         m_user_roi = toInclusiveROI(user_roi);
+
+        clear_maps();
 
         const auto &groups = m_sensorconfig.group_configs;
 
