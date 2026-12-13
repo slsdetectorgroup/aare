@@ -240,8 +240,8 @@ inline constexpr size_t Quad25_iLGAD_2026_strixel_gap_rows = 12;
 /// 6 columns are used, which also leaves room for the physical gap.
 inline constexpr size_t Quad25_iLGAD_2026_strixel_gap_cols = 6;
 
-/// @brief Bottom half of the left sensor (multiplicity 3, forward ordering)
-inline constexpr defs::GroupConfig Quad25_iLGAD_2026_left_bottomhalf{
+/// @brief Top half of the left sensor (multiplicity 3, forward ordering)
+inline constexpr defs::GroupConfig Quad25_iLGAD_2026_left_tophalf{
     StrxP25, //.strixel
     {defs::ModuloOrdering::Forward},
     // .placement_on_sensor
@@ -254,8 +254,8 @@ inline constexpr defs::GroupConfig Quad25_iLGAD_2026_left_bottomhalf{
  * Number of strixel rows: 750
  ********************************/
 
-/// @brief Top half of the left sensor (multiplicity 3, forward ordering)
-inline constexpr defs::GroupConfig Quad25_iLGAD_2026_left_tophalf{
+/// @brief Bottom half of the left sensor (multiplicity 3, forward ordering)
+inline constexpr defs::GroupConfig Quad25_iLGAD_2026_left_bottomhalf{
     StrxP25, //.strixel
     {defs::ModuloOrdering::Forward},
     // .placement_on_sensor
@@ -269,8 +269,8 @@ inline constexpr defs::GroupConfig Quad25_iLGAD_2026_left_tophalf{
  * Number of strixel rows: 750
  ********************************/
 
-/// @brief Bottom half of the right sensor (multiplicity 3, forward ordering)
-inline constexpr defs::GroupConfig Quad25_iLGAD_2026_right_bottomhalf{
+/// @brief Top half of the right sensor (multiplicity 3, forward ordering)
+inline constexpr defs::GroupConfig Quad25_iLGAD_2026_right_tophalf{
     StrxP25, //.strixel
     {defs::ModuloOrdering::Forward},
     // .placement_on_sensor
@@ -283,8 +283,8 @@ inline constexpr defs::GroupConfig Quad25_iLGAD_2026_right_bottomhalf{
  * Number of strixel rows: 750
  ********************************/
 
-/// @brief Top half of the right sensor (multiplicity 3, forward ordering)
-inline constexpr defs::GroupConfig Quad25_iLGAD_2026_right_tophalf{
+/// @brief Bottom half of the right sensor (multiplicity 3, forward ordering)
+inline constexpr defs::GroupConfig Quad25_iLGAD_2026_right_bottomhalf{
     StrxP25, //.strixel
     {defs::ModuloOrdering::Forward},
     // .placement_on_sensor
@@ -337,8 +337,8 @@ inline constexpr size_t Quad18_iLGAD_2026_strixel_gap_rows = 16;
 /// wide).
 inline constexpr size_t Quad18_iLGAD_2026_strixel_gap_cols = 4;
 
-/// @brief Bottom half of the left sensor (multiplicity 4, forward ordering)
-inline constexpr defs::GroupConfig Quad18_iLGAD_2026_left_bottomhalf{
+/// @brief Top half of the left sensor (multiplicity 4, forward ordering)
+inline constexpr defs::GroupConfig Quad18_iLGAD_2026_left_tophalf{
     StrxP18, //.strixel
     {defs::ModuloOrdering::Forward},
     // .placement_on_sensor
@@ -351,8 +351,8 @@ inline constexpr defs::GroupConfig Quad18_iLGAD_2026_left_bottomhalf{
  * Number of strixel rows: 1000
  ********************************/
 
-/// @brief Top half of the left sensor (multiplicity 4, forward ordering)
-inline constexpr defs::GroupConfig Quad18_iLGAD_2026_left_tophalf{
+/// @brief Bottom half of the left sensor (multiplicity 4, forward ordering)
+inline constexpr defs::GroupConfig Quad18_iLGAD_2026_left_bottomhalf{
     StrxP18, //.strixel
     {defs::ModuloOrdering::Forward},
     // .placement_on_sensor
@@ -366,8 +366,8 @@ inline constexpr defs::GroupConfig Quad18_iLGAD_2026_left_tophalf{
  * Number of strixel rows: 1000
  ********************************/
 
-/// @brief Bottom half of the right sensor (multiplicity 4, forward ordering)
-inline constexpr defs::GroupConfig Quad18_iLGAD_2026_right_bottomhalf{
+/// @brief Top half of the right sensor (multiplicity 4, forward ordering)
+inline constexpr defs::GroupConfig Quad18_iLGAD_2026_right_tophalf{
     StrxP18, //.strixel
     {defs::ModuloOrdering::Forward},
     // .placement_on_sensor
@@ -380,8 +380,8 @@ inline constexpr defs::GroupConfig Quad18_iLGAD_2026_right_bottomhalf{
  * Number of strixel rows: 1000
  ********************************/
 
-/// @brief Top half of the right sensor (multiplicity 4, forward ordering)
-inline constexpr defs::GroupConfig Quad18_iLGAD_2026_right_tophalf{
+/// @brief Bottom half of the right sensor (multiplicity 4, forward ordering)
+inline constexpr defs::GroupConfig Quad18_iLGAD_2026_right_bottomhalf{
     StrxP18, //.strixel
     {defs::ModuloOrdering::Forward},
     // .placement_on_sensor

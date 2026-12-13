@@ -19,7 +19,10 @@ TEST_CASE("combine_group_maps_horizontal: shape, gap and invalid input",
     b.map = NDArray<ssize_t, 2>({2, 3}, 2);
     b.effective_roi = InclusiveROI{10, 18, 0, 1};
 
-    const auto combined = detail::combine_group_maps_horizontal(a, b, 4);
+    const auto combined = detail::combine_group_maps(
+        detail::StrixelPixelMapGrid<1, 2>(
+            detail::StrixelPixelMapGrid<1, 2>::Maps{{{a, b}}}),
+        0, 4);
     REQUIRE(combined.map.shape(0) == 2);
     REQUIRE(combined.map.shape(1) == 2 + 4 + 3);
     CHECK(combined.effective_roi == InclusiveROI{0, 18, 0, 1});
@@ -37,7 +40,10 @@ TEST_CASE("combine_group_maps_horizontal: shape, gap and invalid input",
     different_height.map = NDArray<ssize_t, 2>({3, 3}, 2);
     different_height.effective_roi = InclusiveROI{10, 18, 0, 2};
     CHECK_THROWS_AS(
-        detail::combine_group_maps_horizontal(a, different_height, 1),
+        detail::combine_group_maps(detail::StrixelPixelMapGrid<1, 2>(
+                                       detail::StrixelPixelMapGrid<1, 2>::Maps{
+                                           {{a, different_height}}}),
+                                   0, 1),
         std::logic_error);
 }
 
@@ -46,10 +52,13 @@ TEST_CASE("Quad25_iLGAD_2026 config is consistent",
     using namespace config::jungfrau;
 
     const auto &groups = Quad25_iLGAD_2026.group_configs;
-    CHECK(groups[0].placement_on_sensor == InclusiveROI{8, 247, 5, 254});
-    CHECK(groups[1].placement_on_sensor == InclusiveROI{8, 247, 257, 506});
-    CHECK(groups[2].placement_on_sensor == InclusiveROI{264, 503, 5, 254});
-    CHECK(groups[3].placement_on_sensor == InclusiveROI{264, 503, 257, 506});
+    CHECK(groups[0].placement_on_sensor ==
+          InclusiveROI{8, 247, 257, 506}); // bottom
+    CHECK(groups[1].placement_on_sensor == InclusiveROI{8, 247, 5, 254}); // top
+    CHECK(groups[2].placement_on_sensor ==
+          InclusiveROI{264, 503, 257, 506}); // bottom
+    CHECK(groups[3].placement_on_sensor ==
+          InclusiveROI{264, 503, 5, 254}); // top
 
     for (const auto &g : groups) {
         CHECK(g.strixel.multiplicity == 3);
@@ -179,10 +188,10 @@ TEST_CASE("Quad18_iLGAD_2026 config is consistent",
 
     // same placement as the 25 um quad, multiplicity 4
     const auto &groups = Quad18_iLGAD_2026.group_configs;
-    CHECK(groups[0].placement_on_sensor == InclusiveROI{8, 247, 5, 254});
-    CHECK(groups[1].placement_on_sensor == InclusiveROI{8, 247, 257, 506});
-    CHECK(groups[2].placement_on_sensor == InclusiveROI{264, 503, 5, 254});
-    CHECK(groups[3].placement_on_sensor == InclusiveROI{264, 503, 257, 506});
+    CHECK(groups[0].placement_on_sensor == InclusiveROI{8, 247, 257, 506});
+    CHECK(groups[1].placement_on_sensor == InclusiveROI{8, 247, 5, 254});
+    CHECK(groups[2].placement_on_sensor == InclusiveROI{264, 503, 257, 506});
+    CHECK(groups[3].placement_on_sensor == InclusiveROI{264, 503, 5, 254});
 
     for (size_t i = 0; i < groups.size(); ++i) {
         CHECK(groups[i].placement_on_sensor ==

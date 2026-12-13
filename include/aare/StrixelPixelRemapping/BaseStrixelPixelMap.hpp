@@ -362,6 +362,8 @@ defs::StrixelGroupToPixelMap StrixelPixelMap<N, M>::strixel_to_pixel_map(
         group_config.placement_on_sensor, m_sensorconfig.pixel, m_bond_shift,
         m_module_placement.rotation);
 
+    std::cout << "roi_group: " << roi_group << std::endl;
+
     LOG(logDEBUG) << "aare::remap::algo::strixel_to_pixel_map: Group ROI after "
                      "transformation (as in local transformation) "
                   << roi_group << '\n';
