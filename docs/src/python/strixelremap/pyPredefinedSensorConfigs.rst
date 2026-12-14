@@ -6,9 +6,9 @@ Predefined Sensor Configurations
 
 Includes all predefined sensor configurations for Jungfrau iLGAD (inverse Low-Gain Avalache Diode) and Jungfrau TEW (Thin Entrance Window) sensors.
 
-The PSI Photon Science Detector Group produces Jungfrau modules with three different sensor types: 2x2 cm iLGAD, 2x2 cm TEW and 4x4 cm iLGAD. 
+The PSI Photon Science Detector Group produces Jungfrau modules with different sensor types: 2x2 cm iLGAD, 2x2 cm TEW and 4x4 cm iLGAD. 
 
-Below are the predefined sensor configurations for all three sensor types. Detailed information about the sensor geometry, placement and rotation on the module, strixel types and their placement can be found in the dedicated sensor sections further below.
+Below are the predefined sensor configurations for all sensor types. Detailed information about the sensor geometry, placement and rotation on the module, strixel types and their placement can be found in the dedicated sensor sections further below.
 
 
 Predefined Sensor Configurations
@@ -182,10 +182,6 @@ The strixel groups are combined by ``Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap`
 
     Strixel group of 25 µm pitch strixels located on the top half of the right sensor (Chip2+Chip6).
 
-.. data:: Quad25_iLGAD_2026
-
-    Sensor configuration with all four strixel groups.
-
 .. data:: Quad25_iLGAD_2026_strixel_gap_rows
 
     Number of invalid strixel rows inserted between the bottom and top half of each sensor (12).
@@ -220,10 +216,6 @@ Each of the four groups gives 60 strixel columns and 1000 strixel rows.
 .. data:: Quad18_iLGAD_2026_right_tophalf
 
     Strixel group of 18.75 µm pitch strixels located on the top half of the right sensor (Chip2+Chip6).
-
-.. data:: Quad18_iLGAD_2026
-
-    Sensor configuration with all four strixel groups.
 
 .. data:: Quad18_iLGAD_2026_strixel_gap_rows
 
