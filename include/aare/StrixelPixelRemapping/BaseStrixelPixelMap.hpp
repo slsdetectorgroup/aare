@@ -181,6 +181,12 @@ template <std::size_t N, std::size_t M = N> class StrixelPixelMap {
         m_group_maps{}; // TODO: do we need to store effective ROI?
     SensorConfig<N> m_sensorconfig{};
 
+    void clear_maps() {
+        for (auto &map : m_group_maps) {
+            map = defs::StrixelGroupToPixelMap{};
+        }
+    }
+
   private:
     SensorModulePlacement m_module_placement{};
     BondShift m_bond_shift{};
@@ -196,6 +202,8 @@ StrixelPixelMap<N, M>::StrixelPixelMap(
 template <std::size_t N, std::size_t M>
 void StrixelPixelMap<N, M>::calculate_map(const ROI &user_roi) {
     m_user_roi = toInclusiveROI(user_roi);
+
+    clear_maps();
 
     for (size_t i = 0; i < N; ++i) {
         m_group_maps[i] = strixel_to_pixel_map(m_sensorconfig.group_configs[i]);
@@ -361,6 +369,8 @@ defs::StrixelGroupToPixelMap StrixelPixelMap<N, M>::strixel_to_pixel_map(
     const InclusiveROI roi_group = detail::update_pixel_group_placement(
         group_config.placement_on_sensor, m_sensorconfig.pixel, m_bond_shift,
         m_module_placement.rotation);
+
+    std::cout << "roi_group: " << roi_group << std::endl;
 
     LOG(logDEBUG) << "aare::remap::algo::strixel_to_pixel_map: Group ROI after "
                      "transformation (as in local transformation) "

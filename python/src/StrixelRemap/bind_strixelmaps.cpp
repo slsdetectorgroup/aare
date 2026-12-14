@@ -23,4 +23,5 @@ void define_StrixelMapsandSensorConfigs(py::module &m) {
     DEFINE_BINDINGS_STRIXELPIXELMAP(3, 3);
 
     DEFINE_BINDINGS_STRIXELPIXELMAP(2, 1); // quad iLGAD sensor
+    DEFINE_BINDINGS_STRIXELPIXELMAP(4, 1); // quad iLGAD 2026 (two sensors)
 }

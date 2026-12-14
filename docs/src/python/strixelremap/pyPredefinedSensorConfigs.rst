@@ -6,9 +6,9 @@ Predefined Sensor Configurations
 
 Includes all predefined sensor configurations for Jungfrau iLGAD (inverse Low-Gain Avalache Diode) and Jungfrau TEW (Thin Entrance Window) sensors.
 
-The PSI Photon Science Detector Group produces Jungfrau modules with three different sensor types: 2x2 cm iLGAD, 2x2 cm TEW and 4x4 cm iLGAD. 
+The PSI Photon Science Detector Group produces Jungfrau modules with different sensor types: 2x2 cm iLGAD, 2x2 cm TEW and 4x4 cm iLGAD. 
 
-Below are the predefined sensor configurations for all three sensor types. Detailed information about the sensor geometry, placement and rotation on the module, strixel types and their placement can be found in the dedicated sensor sections further below.
+Below are the predefined sensor configurations for all sensor types. Detailed information about the sensor geometry, placement and rotation on the module, strixel types and their placement can be found in the dedicated sensor sections further below.
 
 
 Predefined Sensor Configurations
@@ -26,7 +26,15 @@ Predefined Sensor Configurations
 
 .. data:: Quad_iLGAD
 
-    Sensor configuration of the 4x4 cm iLGAD sensor with all strixel groups. 
+    Sensor configuration of the 4x4 cm iLGAD sensor with all strixel groups.
+
+.. data:: Quad25_iLGAD_2026
+
+    Sensor configuration of the quad with two 2x1 chip iLGAD sensors (25 µm strixel pitch, 2026 layout) with all strixel groups.
+
+.. data:: Quad18_iLGAD_2026
+
+    Sensor configuration of the quad with two 2x1 chip iLGAD sensors (18.75 µm strixel pitch, 2026 layout) with all strixel groups.
 
 .. _python_predefined_strixel_groups:
 
@@ -145,7 +153,77 @@ The sensor is partitioned into two strixel groups ``StrxP25``. See :ref:`python_
 
 .. data:: Quad_iLGAD_tophalf
 
-    Strixel group of 25 µm pitch strixels located on the top half of 4x4 cm iLGAD sensor. 
+    Strixel group of 25 µm pitch strixels located on the top half of 4x4 cm iLGAD sensor.
+
+Quad with two 2x1 chip iLGAD Sensors (25 µm strixel pitch, 2026 layout)
+-----------------------------------------------------------------------
+
+Two identical iLGAD sensors share the module's quad (Chip1+Chip2+Chip5+Chip6). The left sensor spans Chip1+Chip5, the right sensor Chip2+Chip6, so each sensor is 256 pixels wide and 512 pixels high with a guardring of 8 pixels in x and 5 pixels in y.
+Each sensor is partitioned into a bottom and a top strixel group (``StrxP25``, forward ordering). The two pixel rows at the chip boundary (rows 255 and 256) are not used.
+The strixel groups are combined by ``Jungfrau_iLGAD_Quad25_2026_StrixelPixelMap`` with 12 invalid strixel rows between the halves of each sensor and 6 invalid strixel columns between the sensors.
+
+.. data:: Quad25_iLGAD_2026_pix
+
+    Pixel geometry for each of the two 2x1 chip iLGAD sensors.
+
+.. data:: Quad25_iLGAD_2026_left_bottomhalf
+
+    Strixel group of 25 µm pitch strixels located on the bottom half of the left sensor (Chip1+Chip5).
+
+.. data:: Quad25_iLGAD_2026_left_tophalf
+
+    Strixel group of 25 µm pitch strixels located on the top half of the left sensor (Chip1+Chip5).
+
+.. data:: Quad25_iLGAD_2026_right_bottomhalf
+
+    Strixel group of 25 µm pitch strixels located on the bottom half of the right sensor (Chip2+Chip6).
+
+.. data:: Quad25_iLGAD_2026_right_tophalf
+
+    Strixel group of 25 µm pitch strixels located on the top half of the right sensor (Chip2+Chip6).
+
+.. data:: Quad25_iLGAD_2026_strixel_gap_rows
+
+    Number of invalid strixel rows inserted between the bottom and top half of each sensor (12).
+
+.. data:: Quad25_iLGAD_2026_strixel_gap_cols
+
+    Number of invalid strixel columns inserted between the left and right sensor (6).
+
+Quad with two 2x1 chip iLGAD Sensors (18.75 µm strixel pitch, 2026 layout)
+----------------------------------------------------------------------------
+
+Same sensors, guardring and group placement as the 25 µm layout above, but with strixels of 18.75 µm pitch (``StrxP18``, strixel multiplicity 4, forward ordering): a strixel is 4 pixels wide and a quarter pixel high.
+Each of the four groups gives 60 strixel columns and 1000 strixel rows.
+``Jungfrau_iLGAD_Quad18_2026_StrixelPixelMap`` combines them with 16 invalid strixel rows between the halves of each sensor and 4 invalid strixel columns between the sensors. These are the same physical gaps as for the 25 µm layout.
+
+.. data:: Quad18_iLGAD_2026_pix
+
+    Pixel geometry for each of the two 2x1 chip iLGAD sensors.
+
+.. data:: Quad18_iLGAD_2026_left_bottomhalf
+
+    Strixel group of 18.75 µm pitch strixels located on the bottom half of the left sensor (Chip1+Chip5).
+
+.. data:: Quad18_iLGAD_2026_left_tophalf
+
+    Strixel group of 18.75 µm pitch strixels located on the top half of the left sensor (Chip1+Chip5).
+
+.. data:: Quad18_iLGAD_2026_right_bottomhalf
+
+    Strixel group of 18.75 µm pitch strixels located on the bottom half of the right sensor (Chip2+Chip6).
+
+.. data:: Quad18_iLGAD_2026_right_tophalf
+
+    Strixel group of 18.75 µm pitch strixels located on the top half of the right sensor (Chip2+Chip6).
+
+.. data:: Quad18_iLGAD_2026_strixel_gap_rows
+
+    Number of invalid strixel rows inserted between the bottom and top half of each sensor (16).
+
+.. data:: Quad18_iLGAD_2026_strixel_gap_cols
+
+    Number of invalid strixel columns inserted between the left and right sensor (4). 
 
 
 
